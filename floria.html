@@ -1,0 +1,2782 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Floria — Plant Atelier &amp; Curation Studio</title>
+    <meta
+      name="description"
+      content="A curation studio composing living art pieces for rooms that hold their breath. Specimens, custom commissions, and quiet care, from the Floria atelier."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Italiana&family=Cardo:ital,wght@0,400;0,700;1,400&family=Hanken+Grotesk:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        /* Surface — warm linen tinted toward sun-bleached paper */
+        --ivory: oklch(0.978 0.008 88);
+        --linen: oklch(0.958 0.013 86);
+        --linen-deep: oklch(0.93 0.016 84);
+        --paper: oklch(0.905 0.018 82);
+
+        /* Greens — forest, moss, sage, eucalyptus */
+        --forest: oklch(0.282 0.058 148);
+        --forest-deep: oklch(0.218 0.05 150);
+        --forest-near: oklch(0.165 0.038 152);
+        --moss: oklch(0.42 0.054 138);
+        --sage: oklch(0.68 0.04 132);
+        --eucalyptus: oklch(0.815 0.026 134);
+
+        /* Type — charcoal tinted with green, never black */
+        --ink: oklch(0.218 0.018 148);
+        --ink-soft: oklch(0.34 0.015 146);
+        --quill: oklch(0.52 0.012 142);
+        --quill-soft: oklch(0.64 0.01 140);
+
+        /* Earthen accent — used sparingly */
+        --ochre: oklch(0.7 0.082 78);
+        --clay: oklch(0.62 0.072 52);
+
+        /* Lines */
+        --line: oklch(0.86 0.012 100);
+        --line-soft: oklch(0.9 0.01 100);
+        --line-strong: oklch(0.76 0.014 100);
+
+        /* Type families */
+        --font-display: "Italiana", "GFS Didot", "Times New Roman", serif;
+        --font-serif: "Cardo", "EB Garamond", Georgia, serif;
+        --font-sans:
+          "Hanken Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+        /* Fluid type scale */
+        --t-xs: 0.6875rem;
+        --t-sm: 0.8125rem;
+        --t-base: 0.95rem;
+        --t-md: 1.0625rem;
+        --t-lg: clamp(1.125rem, 1.05rem + 0.3vw, 1.25rem);
+        --t-xl: clamp(1.375rem, 1.2rem + 0.6vw, 1.625rem);
+        --t-2xl: clamp(1.875rem, 1.4rem + 1.6vw, 2.5rem);
+        --t-3xl: clamp(2.5rem, 1.8rem + 2.6vw, 3.75rem);
+        --t-4xl: clamp(3rem, 1.8rem + 4.8vw, 5.5rem);
+        --t-display: clamp(2.75rem, 1.6rem + 3.6vw, 5.25rem);
+
+        /* Spacing */
+        --gutter: clamp(1.25rem, 0.6rem + 2.6vw, 2.75rem);
+        --section: clamp(4rem, 2.5rem + 6vw, 9rem);
+
+        /* Radius */
+        --r-sm: 6px;
+        --r-md: 14px;
+        --r-lg: 22px;
+        --r-xl: 32px;
+        --r-2xl: 44px;
+        --r-pill: 999px;
+
+        /* Motion */
+        --ease-out: cubic-bezier(0.22, 0.61, 0.36, 1);
+        --ease-out-quart: cubic-bezier(0.165, 0.84, 0.44, 1);
+        --ease-out-expo: cubic-bezier(0.19, 1, 0.22, 1);
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+      }
+
+      html {
+        background: var(--linen);
+        color: var(--ink);
+        font-family: var(--font-sans);
+        font-size: 16px;
+        line-height: 1.55;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        text-rendering: optimizeLegibility;
+      }
+
+      body {
+        background: var(--linen);
+        overflow-x: hidden;
+        /* Soft, almost imperceptible grain so the linen reads as a surface, not a flat color */
+        background-image:
+          radial-gradient(
+            at 12% 8%,
+            oklch(0.95 0.018 92 / 0.55) 0%,
+            transparent 38%
+          ),
+          radial-gradient(
+            at 88% 4%,
+            oklch(0.93 0.016 84 / 0.5) 0%,
+            transparent 42%
+          ),
+          radial-gradient(
+            at 50% 96%,
+            oklch(0.94 0.015 86 / 0.4) 0%,
+            transparent 50%
+          );
+        background-attachment: fixed;
+      }
+
+      img {
+        display: block;
+        max-width: 100%;
+        height: auto;
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      button {
+        font: inherit;
+        cursor: pointer;
+        background: none;
+        border: 0;
+        color: inherit;
+        padding: 0;
+      }
+
+      ::selection {
+        background: var(--forest);
+        color: var(--ivory);
+      }
+
+      /* Skip link */
+      .skip {
+        position: absolute;
+        left: -9999px;
+        top: 0;
+      }
+      .skip:focus {
+        left: 1rem;
+        top: 1rem;
+        background: var(--ink);
+        color: var(--ivory);
+        padding: 0.5rem 0.75rem;
+        border-radius: var(--r-md);
+        z-index: 1000;
+      }
+
+      /* Container */
+      .frame {
+        width: 100%;
+        max-width: 1480px;
+        margin: 0 auto;
+        padding-left: var(--gutter);
+        padding-right: var(--gutter);
+      }
+
+      /* ─────────────────────── NAV ─────────────────────── */
+      .nav {
+        position: sticky;
+        top: 0;
+        z-index: 50;
+        backdrop-filter: saturate(140%) blur(12px);
+        -webkit-backdrop-filter: saturate(140%) blur(12px);
+        background: oklch(0.958 0.013 86 / 0.78);
+        border-bottom: 1px solid oklch(0.86 0.012 100 / 0.5);
+      }
+      .nav-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 2rem;
+        padding-top: 1.05rem;
+        padding-bottom: 1.05rem;
+      }
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.65rem;
+        color: var(--ink);
+      }
+      .brand-mark {
+        width: 32px;
+        height: 32px;
+        color: var(--forest);
+        flex: 0 0 32px;
+      }
+      .brand-word {
+        font-family: var(--font-display);
+        font-size: 1.625rem;
+        letter-spacing: 0.04em;
+        line-height: 1;
+      }
+      .brand-tail {
+        font-family: var(--font-sans);
+        font-size: 0.6875rem;
+        letter-spacing: 0.34em;
+        color: var(--quill);
+        margin-left: 0.6rem;
+        text-transform: uppercase;
+        padding-left: 0.6rem;
+        border-left: 1px solid var(--line);
+      }
+      @media (max-width: 720px) {
+        .brand-tail {
+          display: none;
+        }
+      }
+
+      .nav-links {
+        display: flex;
+        align-items: center;
+        gap: clamp(1rem, 0.4rem + 1.6vw, 2.25rem);
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+      .nav-links a {
+        font-size: 0.8125rem;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        font-weight: 500;
+        color: var(--ink-soft);
+        transition:
+          color 380ms var(--ease-out),
+          opacity 380ms var(--ease-out);
+        position: relative;
+      }
+      .nav-links a::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: -6px;
+        height: 1px;
+        background: currentColor;
+        transform: scaleX(0);
+        transform-origin: left center;
+        transition: transform 520ms var(--ease-out-quart);
+      }
+      .nav-links a:hover {
+        color: var(--forest);
+      }
+      .nav-links a:hover::after {
+        transform: scaleX(1);
+      }
+
+      @media (max-width: 880px) {
+        .nav-links {
+          display: none;
+        }
+      }
+
+      .nav-cta {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.55rem;
+        background: var(--forest);
+        color: var(--ivory);
+        padding: 0.7rem 1.3rem 0.72rem;
+        border-radius: var(--r-pill);
+        font-size: 0.8125rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        font-weight: 500;
+        transition:
+          transform 520ms var(--ease-out-quart),
+          background-color 520ms var(--ease-out),
+          box-shadow 520ms var(--ease-out);
+        box-shadow:
+          0 1px 0 oklch(0.22 0.05 150 / 0.4) inset,
+          0 8px 24px -16px oklch(0.22 0.05 150 / 0.5);
+      }
+      .nav-cta:hover {
+        background: var(--forest-deep);
+        transform: translateY(-1px);
+        box-shadow:
+          0 1px 0 oklch(0.22 0.05 150 / 0.4) inset,
+          0 14px 28px -16px oklch(0.22 0.05 150 / 0.55);
+      }
+      .nav-cta svg {
+        width: 12px;
+        height: 12px;
+      }
+
+      /* Mobile nav toggle */
+      .nav-toggle {
+        display: none;
+        color: var(--ink);
+      }
+      @media (max-width: 880px) {
+        .nav-toggle {
+          display: inline-flex;
+        }
+        .nav-cta {
+          padding: 0.6rem 1rem;
+          font-size: 0.75rem;
+        }
+      }
+
+      /* ─────────────────────── HERO ─────────────────────── */
+      .hero {
+        padding-top: clamp(1.5rem, 1rem + 1.2vw, 2.5rem);
+        padding-bottom: clamp(2.5rem, 1.5rem + 2.5vw, 4.5rem);
+        position: relative;
+        min-height: calc(100svh - 72px);
+        display: flex;
+        align-items: center;
+      }
+      .hero-grid {
+        width: 100%;
+        display: grid;
+        grid-template-columns: 1.1fr 1fr;
+        gap: clamp(2rem, 1rem + 3vw, 4.5rem);
+        align-items: stretch;
+      }
+      @media (max-width: 980px) {
+        .hero {
+          min-height: auto;
+        }
+        .hero-grid {
+          grid-template-columns: 1fr;
+          gap: 2rem;
+        }
+      }
+
+      .hero-copy {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: clamp(1.25rem, 0.8rem + 1.4vw, 2rem);
+      }
+
+      .kicker {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.7rem;
+        font-size: 0.7rem;
+        letter-spacing: 0.32em;
+        text-transform: uppercase;
+        color: var(--moss);
+      }
+      .kicker-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--moss);
+        box-shadow: 0 0 0 4px oklch(0.42 0.054 138 / 0.16);
+      }
+
+      .hero-title {
+        font-family: var(--font-display);
+        font-weight: 400;
+        line-height: 1;
+        letter-spacing: -0.012em;
+        font-size: var(--t-display);
+        color: var(--ink);
+        margin: 0;
+      }
+      .hero-title .ital {
+        font-family: var(--font-serif);
+        font-style: italic;
+        font-weight: 400;
+        color: var(--moss);
+        letter-spacing: -0.005em;
+      }
+      .hero-title .leaf-inline {
+        display: inline-block;
+        width: 0.55em;
+        height: 0.55em;
+        vertical-align: -0.04em;
+        color: var(--moss);
+        margin: 0 0.05em;
+      }
+
+      .hero-lede {
+        max-width: 40ch;
+        font-family: var(--font-serif);
+        font-size: clamp(1rem, 0.92rem + 0.35vw, 1.125rem);
+        line-height: 1.55;
+        color: var(--ink-soft);
+        margin: 0;
+      }
+
+      .hero-actions {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        flex-wrap: wrap;
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.6rem;
+        padding: 0.85rem 1.3rem;
+        border-radius: var(--r-pill);
+        font-size: 0.78rem;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        font-weight: 500;
+        transition:
+          transform 520ms var(--ease-out-quart),
+          background-color 520ms var(--ease-out),
+          color 520ms var(--ease-out),
+          border-color 520ms var(--ease-out);
+      }
+      .btn-solid {
+        background: var(--ink);
+        color: var(--ivory);
+      }
+      .btn-solid:hover {
+        background: var(--forest-deep);
+        transform: translateY(-1px);
+      }
+      .btn-ghost {
+        background: transparent;
+        color: var(--ink);
+        border: 1px solid var(--line-strong);
+      }
+      .btn-ghost:hover {
+        border-color: var(--forest);
+        color: var(--forest);
+      }
+      .btn svg {
+        width: 14px;
+        height: 14px;
+        transition: transform 520ms var(--ease-out-quart);
+      }
+      .btn:hover svg {
+        transform: translateX(3px);
+      }
+
+      .hero-meta {
+        margin-top: clamp(0.5rem, 0.3rem + 0.6vw, 1rem);
+        padding-top: 1.25rem;
+        border-top: 1px solid var(--line);
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1rem;
+      }
+      .hero-meta-item .n {
+        font-family: var(--font-display);
+        font-size: clamp(1.375rem, 1.1rem + 0.7vw, 1.75rem);
+        color: var(--forest);
+        line-height: 1;
+        display: block;
+      }
+      .hero-meta-item .l {
+        margin-top: 0.45rem;
+        font-size: 0.65rem;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: var(--quill);
+        line-height: 1.4;
+      }
+
+      /* Hero image */
+      .hero-image-wrap {
+        position: relative;
+        border-radius: var(--r-2xl);
+        overflow: hidden;
+        min-height: clamp(440px, 62svh, 720px);
+        background: radial-gradient(
+          120% 90% at 50% 20%,
+          oklch(0.32 0.06 150) 0%,
+          oklch(0.165 0.038 152) 70%,
+          oklch(0.11 0.026 152) 100%
+        );
+        box-shadow:
+          0 1px 0 oklch(0.92 0.01 90) inset,
+          0 60px 90px -50px oklch(0.22 0.05 150 / 0.45),
+          0 24px 40px -28px oklch(0.22 0.05 150 / 0.25);
+      }
+      @media (max-width: 980px) {
+        .hero-image-wrap {
+          min-height: auto;
+          aspect-ratio: 4 / 4.4;
+        }
+      }
+      .hero-image-wrap img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center 35%;
+        opacity: 0;
+        transition:
+          opacity 1600ms var(--ease-out-quart) 200ms,
+          transform 4000ms var(--ease-out-quart);
+        transform: scale(1.05);
+      }
+      .hero-image-wrap img.loaded {
+        opacity: 1;
+        transform: scale(1);
+      }
+      /* Vignette to deepen moodiness */
+      .hero-image-wrap::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background:
+          linear-gradient(
+            180deg,
+            oklch(0.11 0.026 152 / 0) 55%,
+            oklch(0.11 0.026 152 / 0.55) 100%
+          ),
+          radial-gradient(
+            120% 90% at 50% 30%,
+            oklch(0.11 0.026 152 / 0) 50%,
+            oklch(0.11 0.026 152 / 0.35) 100%
+          );
+        pointer-events: none;
+      }
+
+      /* Specimen plate label — top-left of hero image */
+      .hero-plate {
+        position: absolute;
+        top: clamp(1rem, 0.6rem + 1vw, 1.75rem);
+        left: clamp(1rem, 0.6rem + 1vw, 1.75rem);
+        z-index: 2;
+        color: oklch(0.94 0.012 90);
+        font-family: var(--font-serif);
+        font-style: italic;
+        font-size: 0.85rem;
+        line-height: 1.5;
+        max-width: 60%;
+        opacity: 0.82;
+        pointer-events: none;
+      }
+      .hero-plate::before {
+        content: "";
+        display: block;
+        width: 28px;
+        height: 1px;
+        background: oklch(0.92 0.012 90 / 0.55);
+        margin-bottom: 0.55rem;
+      }
+
+      /* Single horizontal metadata strip pinned to the bottom of the hero image */
+      .hero-strip {
+        position: absolute;
+        left: clamp(1rem, 0.6rem + 1vw, 1.75rem);
+        right: clamp(1rem, 0.6rem + 1vw, 1.75rem);
+        bottom: clamp(1rem, 0.6rem + 1vw, 1.75rem);
+        z-index: 2;
+        display: flex;
+        align-items: stretch;
+        gap: 1px;
+        background: oklch(0.965 0.013 86 / 0.95);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        border-radius: var(--r-pill);
+        overflow: hidden;
+        box-shadow: 0 20px 40px -22px oklch(0.18 0.04 152 / 0.55);
+      }
+      .hero-strip-cell {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.55rem;
+        padding: 0.7rem 0.6rem;
+        color: var(--ink);
+        font-size: 0.66rem;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        font-weight: 500;
+        background: oklch(0.965 0.013 86 / 0.92);
+        text-align: center;
+        line-height: 1.1;
+        white-space: nowrap;
+      }
+      .hero-strip-cell .dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--moss);
+        flex: 0 0 6px;
+      }
+      .hero-strip-cell svg {
+        width: 12px;
+        height: 12px;
+        color: var(--moss);
+        flex: 0 0 12px;
+      }
+      @media (max-width: 540px) {
+        .hero-strip {
+          flex-direction: column;
+          border-radius: var(--r-lg);
+        }
+        .hero-strip-cell {
+          padding: 0.55rem;
+        }
+      }
+
+      /* ─────────────────────── MANIFESTO STRIP ─────────────────────── */
+      .manifesto {
+        border-top: 1px solid var(--line);
+        border-bottom: 1px solid var(--line);
+        background: var(--ivory);
+        padding-top: clamp(2.5rem, 1.5rem + 3vw, 4.5rem);
+        padding-bottom: clamp(2.5rem, 1.5rem + 3vw, 4.5rem);
+      }
+      .manifesto-grid {
+        display: grid;
+        grid-template-columns: 1.1fr 2fr;
+        gap: clamp(2rem, 1rem + 3vw, 5rem);
+        align-items: start;
+      }
+      @media (max-width: 880px) {
+        .manifesto-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+      .manifesto-eyebrow {
+        font-size: 0.7rem;
+        letter-spacing: 0.32em;
+        text-transform: uppercase;
+        color: var(--quill);
+      }
+      .manifesto-title {
+        margin-top: 1rem;
+        font-family: var(--font-display);
+        font-weight: 400;
+        font-size: clamp(1.875rem, 1.3rem + 1.8vw, 2.625rem);
+        line-height: 1.06;
+        color: var(--ink);
+      }
+      .manifesto-title em {
+        font-family: var(--font-serif);
+        font-style: italic;
+        color: var(--moss);
+      }
+      .principles {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: clamp(1.5rem, 1rem + 1.5vw, 2.5rem);
+      }
+      @media (max-width: 720px) {
+        .principles {
+          grid-template-columns: 1fr;
+        }
+      }
+      .principle h3 {
+        font-family: var(--font-display);
+        font-size: 1.375rem;
+        color: var(--forest);
+        margin: 0 0 0.65rem 0;
+        font-weight: 400;
+        letter-spacing: 0.01em;
+      }
+      .principle .num {
+        display: block;
+        font-family: var(--font-sans);
+        font-size: 0.6875rem;
+        letter-spacing: 0.28em;
+        color: var(--sage);
+        margin-bottom: 1rem;
+        text-transform: uppercase;
+      }
+      .principle p {
+        margin: 0;
+        color: var(--ink-soft);
+        font-size: 0.95rem;
+        line-height: 1.65;
+        max-width: 34ch;
+      }
+
+      /* ─────────────────────── COLLECTION ─────────────────────── */
+      .collection {
+        padding-top: var(--section);
+        padding-bottom: var(--section);
+      }
+      .section-head {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 2rem;
+        margin-bottom: clamp(2.5rem, 1.5rem + 3vw, 4.5rem);
+      }
+      @media (max-width: 720px) {
+        .section-head {
+          flex-direction: column;
+          align-items: flex-start;
+        }
+      }
+      .section-head .eyebrow {
+        font-size: 0.7rem;
+        letter-spacing: 0.32em;
+        text-transform: uppercase;
+        color: var(--quill);
+        margin-bottom: 1rem;
+      }
+      .section-head h2 {
+        margin: 0;
+        font-family: var(--font-display);
+        font-weight: 400;
+        font-size: var(--t-3xl);
+        line-height: 1.02;
+        color: var(--ink);
+        letter-spacing: -0.005em;
+      }
+      .section-head h2 em {
+        font-family: var(--font-serif);
+        font-style: italic;
+        color: var(--moss);
+      }
+      .section-head .meta {
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+        color: var(--quill);
+        font-size: 0.8125rem;
+      }
+      .section-head .meta .sep {
+        width: 24px;
+        height: 1px;
+        background: var(--line-strong);
+        display: inline-block;
+      }
+      .section-head .view-all {
+        color: var(--ink);
+        font-size: 0.8125rem;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        font-weight: 500;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.55rem;
+        border-bottom: 1px solid var(--ink);
+        padding-bottom: 4px;
+        transition:
+          color 400ms var(--ease-out),
+          border-color 400ms var(--ease-out);
+      }
+      .section-head .view-all:hover {
+        color: var(--forest);
+        border-color: var(--forest);
+      }
+      .section-head .view-all svg {
+        width: 12px;
+        height: 12px;
+        transition: transform 480ms var(--ease-out-quart);
+      }
+      .section-head .view-all:hover svg {
+        transform: translateX(4px);
+      }
+
+      /* Card grid */
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: clamp(1.25rem, 0.8rem + 1.2vw, 2rem);
+      }
+      @media (max-width: 1100px) {
+        .grid {
+          grid-template-columns: repeat(3, 1fr);
+        }
+      }
+      @media (max-width: 820px) {
+        .grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+      @media (max-width: 520px) {
+        .grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .card {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        transition: transform 700ms var(--ease-out-quart);
+        will-change: transform;
+      }
+      .card:hover {
+        transform: translateY(-6px);
+      }
+
+      .card-media {
+        position: relative;
+        aspect-ratio: 4 / 5;
+        border-radius: var(--r-xl);
+        overflow: hidden;
+        background: radial-gradient(
+          120% 100% at 50% 20%,
+          oklch(0.86 0.02 130) 0%,
+          oklch(0.74 0.03 132) 60%,
+          oklch(0.62 0.04 138) 100%
+        );
+        box-shadow:
+          0 1px 0 oklch(1 0 0 / 0.4) inset,
+          0 16px 36px -28px oklch(0.22 0.04 150 / 0.45);
+      }
+      .card-media img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center 40%;
+        opacity: 0;
+        transition:
+          opacity 1100ms var(--ease-out-quart),
+          transform 1200ms var(--ease-out-quart);
+        transform: scale(1.02);
+      }
+      .card-media img.loaded {
+        opacity: 1;
+        transform: scale(1);
+      }
+      .card:hover .card-media img.loaded {
+        transform: scale(1.06);
+      }
+
+      .card-tag {
+        position: absolute;
+        top: 14px;
+        left: 14px;
+        z-index: 2;
+        background: oklch(0.96 0.013 86 / 0.94);
+        color: var(--ink);
+        padding: 0.4rem 0.7rem;
+        border-radius: var(--r-pill);
+        font-size: 0.65rem;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+        font-weight: 500;
+        backdrop-filter: blur(6px);
+      }
+      .card-tag.rare {
+        background: var(--forest);
+        color: var(--ivory);
+      }
+
+      .quick-add {
+        position: absolute;
+        left: 14px;
+        right: 14px;
+        bottom: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+        padding: 0.7rem 0.9rem 0.7rem 1.05rem;
+        background: oklch(0.96 0.013 86 / 0.96);
+        color: var(--ink);
+        border-radius: var(--r-pill);
+        font-size: 0.75rem;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        font-weight: 500;
+        backdrop-filter: blur(8px);
+        opacity: 0;
+        transform: translateY(12px);
+        transition:
+          opacity 520ms var(--ease-out-quart),
+          transform 620ms var(--ease-out-quart),
+          background-color 380ms var(--ease-out);
+        z-index: 3;
+      }
+      .quick-add .icon {
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+        background: var(--forest);
+        color: var(--ivory);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        transition: background-color 380ms var(--ease-out);
+      }
+      .quick-add .icon svg {
+        width: 11px;
+        height: 11px;
+      }
+      .card:hover .quick-add {
+        opacity: 1;
+        transform: translateY(0);
+      }
+      .card:focus-within .quick-add {
+        opacity: 1;
+        transform: translateY(0);
+      }
+      .quick-add:hover {
+        background: var(--ivory);
+      }
+      .quick-add.added {
+        background: var(--forest);
+        color: var(--ivory);
+      }
+      .quick-add.added .icon {
+        background: var(--ivory);
+        color: var(--forest);
+      }
+
+      .card-body {
+        padding-top: 1.1rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.4rem;
+      }
+      .card-row {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 1rem;
+      }
+      .card-name {
+        font-family: var(--font-display);
+        font-size: 1.375rem;
+        color: var(--ink);
+        margin: 0;
+        font-weight: 400;
+        line-height: 1.1;
+        letter-spacing: 0.005em;
+      }
+      .card-price {
+        font-family: var(--font-sans);
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: var(--ink);
+        letter-spacing: 0.04em;
+        white-space: nowrap;
+      }
+      .card-sub {
+        font-family: var(--font-serif);
+        font-style: italic;
+        color: var(--quill);
+        font-size: 0.9rem;
+        margin: 0;
+      }
+      .card-attrs {
+        margin-top: 0.45rem;
+        display: flex;
+        gap: 0.55rem;
+        flex-wrap: wrap;
+      }
+      .card-attr {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        font-size: 0.7rem;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: var(--quill);
+      }
+      .card-attr svg {
+        width: 12px;
+        height: 12px;
+        color: var(--moss);
+      }
+      .card-attr + .card-attr::before {
+        content: "";
+        width: 3px;
+        height: 3px;
+        border-radius: 50%;
+        background: var(--line-strong);
+        margin-right: 0.15rem;
+      }
+
+      /* ─────────────────────── CARE MATCHER ─────────────────────── */
+      /* A different paradigm from the showcase grid above: a side-by-side
+     "recommendation panel" with a sticky filter console on the left and
+     a list of horizontal specimen rows on the right. */
+      .matcher {
+        background: linear-gradient(
+          180deg,
+          var(--forest-near) 0%,
+          oklch(0.135 0.034 152) 100%
+        );
+        color: var(--ivory);
+        padding-top: var(--section);
+        padding-bottom: var(--section);
+        position: relative;
+        overflow: hidden;
+      }
+      .matcher::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background:
+          radial-gradient(
+            50% 60% at 90% 0%,
+            oklch(0.32 0.07 152 / 0.5) 0%,
+            transparent 70%
+          ),
+          radial-gradient(
+            60% 80% at 0% 100%,
+            oklch(0.18 0.045 152 / 0.6) 0%,
+            transparent 70%
+          );
+        pointer-events: none;
+      }
+      .matcher .frame {
+        position: relative;
+        z-index: 1;
+      }
+
+      .matcher-head {
+        display: grid;
+        grid-template-columns: 1.1fr 1fr;
+        gap: clamp(2rem, 1rem + 3vw, 4rem);
+        align-items: end;
+        margin-bottom: clamp(2.5rem, 1.5rem + 2.5vw, 4rem);
+      }
+      @media (max-width: 880px) {
+        .matcher-head {
+          grid-template-columns: 1fr;
+        }
+      }
+      .matcher .matcher-head .eyebrow {
+        font-size: 0.7rem;
+        letter-spacing: 0.32em;
+        text-transform: uppercase;
+        color: var(--eucalyptus);
+        margin-bottom: 1rem;
+      }
+      .matcher-head h2 {
+        margin: 0;
+        font-family: var(--font-display);
+        font-weight: 400;
+        font-size: var(--t-3xl);
+        line-height: 1.04;
+        letter-spacing: -0.005em;
+        color: var(--ivory);
+      }
+      .matcher-head h2 em {
+        font-family: var(--font-serif);
+        font-style: italic;
+        color: var(--eucalyptus);
+      }
+      .matcher-head p {
+        margin: 0;
+        color: oklch(0.85 0.018 130);
+        font-family: var(--font-serif);
+        font-size: 1.0625rem;
+        line-height: 1.6;
+        max-width: 44ch;
+      }
+
+      .matcher-layout {
+        display: grid;
+        grid-template-columns: 340px 1fr;
+        gap: clamp(2rem, 1rem + 3vw, 4rem);
+        align-items: start;
+      }
+      @media (max-width: 980px) {
+        .matcher-layout {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      /* Filter console — left side */
+      .matcher-console {
+        background: oklch(0.965 0.013 86 / 0.06);
+        border: 1px solid oklch(0.88 0.018 130 / 0.18);
+        border-radius: var(--r-xl);
+        padding: clamp(1.5rem, 1rem + 1vw, 2.25rem);
+        position: sticky;
+        top: 96px;
+        display: flex;
+        flex-direction: column;
+        gap: 1.75rem;
+      }
+      @media (max-width: 980px) {
+        .matcher-console {
+          position: static;
+        }
+      }
+
+      .console-eyebrow {
+        font-family: var(--font-serif);
+        font-style: italic;
+        color: var(--eucalyptus);
+        font-size: 0.95rem;
+        line-height: 1.5;
+      }
+      .console-block .console-label {
+        font-size: 0.68rem;
+        letter-spacing: 0.3em;
+        text-transform: uppercase;
+        color: var(--eucalyptus);
+        display: flex;
+        align-items: center;
+        gap: 0.55rem;
+        margin-bottom: 0.85rem;
+      }
+      .console-block .console-label svg {
+        width: 13px;
+        height: 13px;
+        color: var(--eucalyptus);
+      }
+
+      .chip-row {
+        display: flex;
+        gap: 0.4rem;
+        flex-wrap: wrap;
+      }
+      .chip {
+        appearance: none;
+        background: transparent;
+        border: 1px solid oklch(0.88 0.018 130 / 0.28);
+        color: oklch(0.88 0.018 130);
+        padding: 0.5rem 0.9rem;
+        border-radius: var(--r-pill);
+        font-size: 0.78rem;
+        letter-spacing: 0.04em;
+        font-weight: 500;
+        transition:
+          background-color 380ms var(--ease-out),
+          color 380ms var(--ease-out),
+          border-color 380ms var(--ease-out),
+          transform 320ms var(--ease-out-quart);
+      }
+      .chip:hover {
+        border-color: var(--eucalyptus);
+        color: var(--ivory);
+      }
+      .chip[aria-pressed="true"] {
+        background: var(--ivory);
+        color: var(--forest-deep);
+        border-color: var(--ivory);
+      }
+
+      .match-summary {
+        padding-top: 1.5rem;
+        border-top: 1px solid oklch(0.88 0.018 130 / 0.18);
+      }
+      .match-summary .summary-pretitle {
+        font-family: var(--font-serif);
+        font-style: italic;
+        font-size: 0.95rem;
+        color: oklch(0.85 0.018 130);
+        margin-bottom: 0.4rem;
+      }
+      .match-summary .summary-n {
+        display: block;
+        font-family: var(--font-display);
+        font-size: 2.875rem;
+        color: var(--ivory);
+        line-height: 1;
+        margin-bottom: 0.4rem;
+      }
+      .match-summary .summary-l {
+        font-size: 0.7rem;
+        letter-spacing: 0.28em;
+        text-transform: uppercase;
+        color: var(--eucalyptus);
+      }
+
+      /* Specimen list — right side */
+      .matcher-list {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+      }
+
+      .list-card {
+        display: grid;
+        grid-template-columns: 140px 1fr auto;
+        gap: clamp(1rem, 0.6rem + 1.2vw, 1.75rem);
+        align-items: center;
+        padding: 1rem;
+        background: oklch(0.965 0.013 86 / 0.05);
+        border: 1px solid oklch(0.88 0.018 130 / 0.16);
+        border-radius: var(--r-xl);
+        color: var(--ivory);
+        transition:
+          background-color 600ms var(--ease-out),
+          border-color 600ms var(--ease-out),
+          transform 600ms var(--ease-out-quart),
+          opacity 520ms var(--ease-out),
+          filter 520ms var(--ease-out);
+      }
+      .list-card:hover {
+        background: oklch(0.965 0.013 86 / 0.09);
+        border-color: oklch(0.88 0.018 130 / 0.4);
+        transform: translateX(4px);
+      }
+      .list-card.hidden {
+        opacity: 0;
+        pointer-events: none;
+        transform: translateY(8px) scale(0.99);
+        filter: blur(2px);
+        max-height: 0;
+        padding: 0;
+        margin: 0;
+        border: 0;
+        overflow: hidden;
+      }
+      @media (max-width: 640px) {
+        .list-card {
+          grid-template-columns: 100px 1fr;
+        }
+        .list-card .list-card-cta {
+          grid-column: 1 / -1;
+          justify-self: stretch;
+        }
+      }
+
+      .list-card-media {
+        position: relative;
+        aspect-ratio: 1 / 1;
+        border-radius: var(--r-lg);
+        overflow: hidden;
+        background: radial-gradient(
+          120% 100% at 50% 20%,
+          oklch(0.42 0.05 138) 0%,
+          oklch(0.28 0.058 148) 100%
+        );
+      }
+      .list-card-media img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        opacity: 0;
+        transition: opacity 900ms var(--ease-out-quart);
+      }
+      .list-card-media img.loaded {
+        opacity: 1;
+      }
+
+      .list-card-body {
+        display: flex;
+        flex-direction: column;
+        gap: 0.3rem;
+        min-width: 0;
+      }
+      .list-card-name {
+        font-family: var(--font-display);
+        font-size: clamp(1.25rem, 1.05rem + 0.5vw, 1.5rem);
+        color: var(--ivory);
+        margin: 0;
+        line-height: 1.05;
+        font-weight: 400;
+        letter-spacing: 0.005em;
+      }
+      .list-card-latin {
+        font-family: var(--font-serif);
+        font-style: italic;
+        color: oklch(0.78 0.022 130);
+        font-size: 0.85rem;
+        margin: 0;
+      }
+      .list-card-meta {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        flex-wrap: wrap;
+        margin-top: 0.4rem;
+        font-size: 0.7rem;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: oklch(0.78 0.022 130);
+      }
+      .list-card-meta .sep {
+        width: 3px;
+        height: 3px;
+        border-radius: 50%;
+        background: oklch(0.78 0.022 130 / 0.5);
+        display: inline-block;
+      }
+      .list-card-meta svg {
+        width: 12px;
+        height: 12px;
+        color: var(--eucalyptus);
+        margin-right: 0.3rem;
+        vertical-align: -2px;
+      }
+
+      .list-card-aside {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 0.7rem;
+        white-space: nowrap;
+      }
+      .list-card-price {
+        font-family: var(--font-display);
+        color: var(--ivory);
+        font-size: clamp(1.375rem, 1.1rem + 0.7vw, 1.75rem);
+        line-height: 1;
+        letter-spacing: 0.01em;
+      }
+      .list-card-cta {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.55rem;
+        background: var(--ivory);
+        color: var(--ink);
+        padding: 0.65rem 1.05rem;
+        border-radius: var(--r-pill);
+        font-size: 0.7rem;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        font-weight: 500;
+        white-space: nowrap;
+        transition:
+          background-color 380ms var(--ease-out),
+          transform 320ms var(--ease-out-quart);
+      }
+      .list-card-cta:hover {
+        background: var(--eucalyptus);
+        transform: translateY(-1px);
+      }
+      .list-card-cta svg {
+        width: 12px;
+        height: 12px;
+        transition: transform 480ms var(--ease-out-quart);
+      }
+      .list-card-cta:hover svg {
+        transform: translateX(3px);
+      }
+      .list-card-cta.added {
+        background: var(--forest);
+        color: var(--ivory);
+      }
+      @media (max-width: 640px) {
+        .list-card-aside {
+          flex-direction: row;
+          align-items: center;
+          justify-content: space-between;
+          gap: 1rem;
+          grid-column: 1 / -1;
+        }
+      }
+
+      .empty-state {
+        display: none;
+        padding: 3rem 2rem;
+        text-align: center;
+        border: 1px dashed oklch(0.88 0.018 130 / 0.25);
+        border-radius: var(--r-xl);
+        color: oklch(0.85 0.018 130);
+        font-family: var(--font-serif);
+        font-style: italic;
+        font-size: 1.0625rem;
+        line-height: 1.55;
+      }
+      .empty-state.show {
+        display: block;
+      }
+
+      /* ─────────────────────── CURATION CTA ─────────────────────── */
+      .curation {
+        padding-top: var(--section);
+        padding-bottom: var(--section);
+      }
+      .curation-card {
+        position: relative;
+        overflow: hidden;
+        border-radius: var(--r-2xl);
+        background: var(--forest-near);
+        color: var(--ivory);
+        padding: clamp(2.5rem, 1.5rem + 3vw, 5rem);
+        display: grid;
+        grid-template-columns: 1.1fr 1fr;
+        gap: clamp(2rem, 1rem + 3vw, 5rem);
+        align-items: center;
+      }
+      @media (max-width: 980px) {
+        .curation-card {
+          grid-template-columns: 1fr;
+        }
+      }
+      .curation-card::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background:
+          radial-gradient(
+            60% 80% at 100% 0%,
+            oklch(0.32 0.07 152 / 0.7) 0%,
+            transparent 70%
+          ),
+          radial-gradient(
+            80% 100% at 0% 100%,
+            oklch(0.18 0.04 152 / 0.6) 0%,
+            transparent 70%
+          );
+        pointer-events: none;
+      }
+      .curation-eyebrow {
+        font-size: 0.7rem;
+        letter-spacing: 0.32em;
+        text-transform: uppercase;
+        color: var(--eucalyptus);
+        margin-bottom: 1.25rem;
+        position: relative;
+        z-index: 1;
+      }
+      .curation-title {
+        font-family: var(--font-display);
+        font-weight: 400;
+        font-size: var(--t-3xl);
+        line-height: 1.04;
+        margin: 0 0 1.25rem 0;
+        letter-spacing: -0.005em;
+        position: relative;
+        z-index: 1;
+      }
+      .curation-title em {
+        font-family: var(--font-serif);
+        font-style: italic;
+        color: var(--eucalyptus);
+      }
+      .curation-text {
+        margin: 0 0 2rem 0;
+        font-family: var(--font-serif);
+        font-size: 1.0625rem;
+        line-height: 1.65;
+        color: oklch(0.88 0.018 130);
+        max-width: 46ch;
+        position: relative;
+        z-index: 1;
+      }
+      .curation-actions {
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+        position: relative;
+        z-index: 1;
+      }
+      .curation-actions .btn-solid {
+        background: var(--ivory);
+        color: var(--ink);
+      }
+      .curation-actions .btn-solid:hover {
+        background: var(--linen);
+      }
+      .curation-actions .btn-ghost {
+        border-color: oklch(0.88 0.018 130 / 0.4);
+        color: var(--ivory);
+      }
+      .curation-actions .btn-ghost:hover {
+        border-color: var(--ivory);
+        color: var(--ivory);
+      }
+
+      .curation-services {
+        position: relative;
+        z-index: 1;
+        display: grid;
+        gap: 0;
+      }
+      .service {
+        display: grid;
+        grid-template-columns: auto 1fr auto;
+        align-items: center;
+        gap: 1rem;
+        padding: 1.25rem 0;
+        border-top: 1px solid oklch(0.88 0.018 130 / 0.18);
+      }
+      .service:last-child {
+        border-bottom: 1px solid oklch(0.88 0.018 130 / 0.18);
+      }
+      .service-icon {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        border: 1px solid oklch(0.88 0.018 130 / 0.3);
+        color: var(--eucalyptus);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .service-icon svg {
+        width: 18px;
+        height: 18px;
+      }
+      .service h4 {
+        margin: 0 0 0.2rem 0;
+        font-family: var(--font-display);
+        font-weight: 400;
+        font-size: 1.25rem;
+        color: var(--ivory);
+        letter-spacing: 0.005em;
+      }
+      .service p {
+        margin: 0;
+        font-size: 0.85rem;
+        color: oklch(0.78 0.018 130);
+        line-height: 1.5;
+      }
+      .service .arrow {
+        width: 28px;
+        height: 28px;
+        color: var(--eucalyptus);
+        transition: transform 520ms var(--ease-out-quart);
+      }
+      .service:hover .arrow {
+        transform: translateX(4px);
+      }
+
+      /* ─────────────────────── FOOTER ─────────────────────── */
+      .foot {
+        border-top: 1px solid var(--line);
+        padding-top: clamp(3rem, 2rem + 2.5vw, 5rem);
+        padding-bottom: 2.5rem;
+        background: var(--linen-deep);
+      }
+      .foot-grid {
+        display: grid;
+        grid-template-columns: 1.4fr 1fr 1fr 1.3fr;
+        gap: clamp(1.5rem, 1rem + 2vw, 3rem);
+        margin-bottom: clamp(3rem, 2rem + 2.5vw, 5rem);
+      }
+      @media (max-width: 880px) {
+        .foot-grid {
+          grid-template-columns: 1fr 1fr;
+          gap: 2.5rem;
+        }
+      }
+      @media (max-width: 520px) {
+        .foot-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+      .foot-brand {
+        display: flex;
+        align-items: center;
+        gap: 0.65rem;
+        margin-bottom: 1.25rem;
+      }
+      .foot-brand .brand-mark {
+        width: 28px;
+        height: 28px;
+      }
+      .foot-brand-word {
+        font-family: var(--font-display);
+        font-size: 1.5rem;
+        letter-spacing: 0.04em;
+      }
+      .foot p.foot-blurb {
+        margin: 0 0 1.5rem 0;
+        color: var(--ink-soft);
+        font-family: var(--font-serif);
+        font-size: 0.95rem;
+        line-height: 1.6;
+        max-width: 34ch;
+      }
+      .foot-address {
+        font-style: normal;
+        color: var(--quill);
+        font-size: 0.8125rem;
+        line-height: 1.6;
+      }
+      .foot h5 {
+        margin: 0 0 1.25rem 0;
+        font-size: 0.7rem;
+        letter-spacing: 0.28em;
+        text-transform: uppercase;
+        color: var(--quill);
+        font-weight: 500;
+      }
+      .foot ul {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 0.7rem;
+      }
+      .foot ul a {
+        color: var(--ink);
+        font-size: 0.9rem;
+        transition:
+          opacity 380ms var(--ease-out),
+          color 380ms var(--ease-out);
+      }
+      .foot ul a:hover {
+        color: var(--forest);
+      }
+      .foot-subscribe {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+      }
+      .foot-subscribe p {
+        margin: 0;
+        color: var(--ink-soft);
+        font-family: var(--font-serif);
+        font-size: 0.95rem;
+        line-height: 1.55;
+      }
+      .foot-form {
+        position: relative;
+        display: flex;
+        align-items: center;
+        border-bottom: 1px solid var(--ink);
+        padding: 0.6rem 0;
+      }
+      .foot-form input {
+        flex: 1;
+        border: 0;
+        background: transparent;
+        font: inherit;
+        color: var(--ink);
+        padding: 0.2rem 0;
+        outline: none;
+        font-size: 0.95rem;
+      }
+      .foot-form input::placeholder {
+        color: var(--quill-soft);
+      }
+      .foot-form button {
+        color: var(--ink);
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        font-size: 0.75rem;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        transition: color 380ms var(--ease-out);
+      }
+      .foot-form button:hover {
+        color: var(--forest);
+      }
+      .foot-form button svg {
+        width: 14px;
+        height: 14px;
+        transition: transform 480ms var(--ease-out-quart);
+      }
+      .foot-form button:hover svg {
+        transform: translateX(3px);
+      }
+
+      .foot-bar {
+        border-top: 1px solid var(--line);
+        padding-top: 1.5rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1rem;
+        color: var(--quill);
+        font-size: 0.75rem;
+        letter-spacing: 0.08em;
+      }
+      .foot-bar .legal {
+        display: flex;
+        gap: 1.5rem;
+        flex-wrap: wrap;
+      }
+      .foot-bar a:hover {
+        color: var(--forest);
+      }
+
+      /* ─────────────────────── REVEAL ─────────────────────── */
+      .reveal {
+        opacity: 0;
+        transform: translateY(20px);
+        transition:
+          opacity 1100ms var(--ease-out-quart),
+          transform 1100ms var(--ease-out-quart);
+      }
+      .reveal.in {
+        opacity: 1;
+        transform: translateY(0);
+      }
+      .reveal-stagger > * {
+        opacity: 0;
+        transform: translateY(16px);
+        transition:
+          opacity 900ms var(--ease-out-quart),
+          transform 900ms var(--ease-out-quart);
+      }
+      .reveal-stagger.in > * {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.01ms !important;
+          scroll-behavior: auto !important;
+        }
+        .reveal,
+        .reveal-stagger > * {
+          opacity: 1;
+          transform: none;
+        }
+        .hero-image-wrap img,
+        .card-media img {
+          opacity: 1;
+          transform: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <a href="#main" class="skip">Skip to content</a>
+
+    <!-- ─── NAV ─── -->
+    <header class="nav" role="banner">
+      <div class="frame nav-inner">
+        <a href="#" class="brand" aria-label="Floria — Plant Atelier">
+          <svg
+            class="brand-mark"
+            viewBox="0 0 32 32"
+            fill="none"
+            aria-hidden="true"
+          >
+            <!-- Custom botanical monogram: F drawn as a curving stem with three leaf blades -->
+            <path
+              d="M9 4 V28"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+            />
+            <path
+              d="M9 6 C15 6 19 8 22 12"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              fill="none"
+            />
+            <path
+              d="M9 15 C13.5 15 17 16.5 19 19"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              fill="none"
+            />
+            <ellipse
+              cx="22.5"
+              cy="10.5"
+              rx="4.5"
+              ry="2.2"
+              transform="rotate(-22 22.5 10.5)"
+              stroke="currentColor"
+              stroke-width="1.3"
+              fill="none"
+            />
+            <ellipse
+              cx="19"
+              cy="17.5"
+              rx="3.6"
+              ry="1.8"
+              transform="rotate(-18 19 17.5)"
+              stroke="currentColor"
+              stroke-width="1.3"
+              fill="none"
+            />
+            <circle cx="9" cy="4.2" r="1" fill="currentColor" />
+          </svg>
+          <span class="brand-word">Floria</span>
+          <span class="brand-tail">Atelier · Est. 2019</span>
+        </a>
+
+        <nav aria-label="Primary">
+          <ul class="nav-links">
+            <li><a href="#collection">Specimens</a></li>
+            <li><a href="#matcher">Matched Care</a></li>
+            <li><a href="#curation">Custom Curation</a></li>
+            <li><a href="#journals">Field Notes</a></li>
+            <li><a href="#visit">The Atelier</a></li>
+          </ul>
+        </nav>
+
+        <a href="#commission" class="nav-cta">
+          Begin a Commission
+          <svg viewBox="0 0 12 12" fill="none" aria-hidden="true">
+            <path
+              d="M2 6 H10 M7 3 L10 6 L7 9"
+              stroke="currentColor"
+              stroke-width="1.4"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </a>
+      </div>
+    </header>
+
+    <main id="main">
+      <!-- ─── HERO ─── -->
+      <section class="hero">
+        <div class="frame hero-grid">
+          <div class="hero-copy reveal">
+            <div class="kicker">
+              <span class="kicker-dot" aria-hidden="true"></span>
+              A studio of green craftsmanship
+            </div>
+            <h1 class="hero-title">
+              Houseplants, chosen<br />
+              <span class="ital">the way one chooses</span><br />
+              a painting.
+            </h1>
+            <p class="hero-lede">
+              A small atelier that selects, conditions, and composes living
+              specimens for rooms that hold their breath. Sourced from growers
+              we know by name, rested in our greenhouses, matched to a room
+              before it is matched to a buyer.
+            </p>
+            <div class="hero-actions">
+              <a href="#collection" class="btn btn-solid">
+                View Current Selection
+                <svg viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                  <path
+                    d="M2 7 H12 M8.5 3.5 L12 7 L8.5 10.5"
+                    stroke="currentColor"
+                    stroke-width="1.4"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </a>
+              <a href="#curation" class="btn btn-ghost"
+                >Commission a Composition</a
+              >
+            </div>
+
+            <div class="hero-meta">
+              <div class="hero-meta-item">
+                <span class="n">07</span>
+                <span class="l">Greenhouses<br />in the Hudson Valley</span>
+              </div>
+              <div class="hero-meta-item">
+                <span class="n">412</span>
+                <span class="l">Specimens<br />rested &amp; ready</span>
+              </div>
+              <div class="hero-meta-item">
+                <span class="n">14d</span>
+                <span class="l">Quiet acclimation<br />before delivery</span>
+              </div>
+            </div>
+          </div>
+
+          <div
+            class="hero-image-wrap reveal"
+            aria-label="A mature Monstera deliciosa in afternoon light against a deep moss-green wall"
+          >
+            <img
+              src="https://images.unsplash.com/photo-1545241047-6083a3684587?auto=format&fit=crop&w=1400&q=80"
+              alt="A specimen Monstera deliciosa, leaves backlit, against a deep forest-green studio wall"
+              loading="eager"
+              decoding="async"
+            />
+            <p class="hero-plate">
+              Specimen N&deg; 042 &mdash; Monstera deliciosa<br />
+              House Three, Spring acclimation
+            </p>
+            <div class="hero-strip" aria-hidden="true">
+              <span class="hero-strip-cell">
+                <span class="dot"></span> Bright Indirect
+              </span>
+              <span class="hero-strip-cell">
+                <svg viewBox="0 0 12 12" fill="none">
+                  <path
+                    d="M6 1 V11 M1 6 H11"
+                    stroke="currentColor"
+                    stroke-width="1.2"
+                    stroke-linecap="round"
+                  />
+                </svg>
+                1.9&thinsp;m
+              </span>
+              <span class="hero-strip-cell">Rested &middot; 21 days</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ─── MANIFESTO ─── -->
+      <section class="manifesto">
+        <div class="frame manifesto-grid">
+          <div class="reveal">
+            <div class="manifesto-eyebrow">Our Practice</div>
+            <h2 class="manifesto-title">
+              A plant is a slow object.<br />
+              We treat it as <em>architecture,</em><br />
+              not as decoration.
+            </h2>
+          </div>
+          <div class="principles reveal-stagger">
+            <div class="principle">
+              <span class="num">No. 01</span>
+              <h3>Patient Sourcing</h3>
+              <p>
+                We visit growers in Antwerp, Sintra, and the Cape before any
+                specimen enters the atelier. Provenance is recorded in the
+                journal that accompanies the piece.
+              </p>
+            </div>
+            <div class="principle">
+              <span class="num">No. 02</span>
+              <h3>Quiet Acclimation</h3>
+              <p>
+                Every plant rests with us for fourteen days minimum. Humidity,
+                light angle, and watering cadence are tuned to match the room it
+                is going to.
+              </p>
+            </div>
+            <div class="principle">
+              <span class="num">No. 03</span>
+              <h3>Composed Delivery</h3>
+              <p>
+                Specimens arrive potted in our studio ceramics, paired with a
+                watering vessel and a printed care field-note written
+                specifically for the piece.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ─── COLLECTION ─── -->
+      <section class="collection" id="collection">
+        <div class="frame">
+          <header class="section-head">
+            <div class="reveal">
+              <div class="eyebrow">The Current Selection · Spring</div>
+              <h2>Specimens, rested<br />and <em>ready for a room.</em></h2>
+            </div>
+            <div class="reveal">
+              <a href="#" class="view-all">
+                The full studio inventory
+                <svg viewBox="0 0 12 12" fill="none">
+                  <path
+                    d="M2 6 H10 M7 3 L10 6 L7 9"
+                    stroke="currentColor"
+                    stroke-width="1.4"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </a>
+            </div>
+          </header>
+
+          <div class="grid reveal-stagger" id="collection-grid">
+            <!-- cards rendered by JS for clean reuse with matcher -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ─── MATCHER ─── -->
+      <section class="matcher" id="matcher">
+        <div class="frame">
+          <header class="matcher-head">
+            <div class="reveal">
+              <div class="eyebrow">The Matching Console</div>
+              <h2>
+                A composition matched<br />to <em>your specific light.</em>
+              </h2>
+            </div>
+            <p class="reveal">
+              Tell us where the plant will live. The console returns specimens
+              already conditioned for that exposure and that level of attention,
+              ordered by what is ready to leave the atelier this week.
+            </p>
+          </header>
+
+          <div class="matcher-layout">
+            <aside class="matcher-console reveal" aria-label="Matching console">
+              <p class="console-eyebrow">
+                Set two conditions. The atelier replies in kind.
+              </p>
+
+              <div class="console-block">
+                <span class="console-label">
+                  <svg viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                    <circle
+                      cx="7"
+                      cy="7"
+                      r="2.4"
+                      stroke="currentColor"
+                      stroke-width="1.2"
+                    />
+                    <path
+                      d="M7 1.2 V3 M7 11 V12.8 M1.2 7 H3 M11 7 H12.8 M2.8 2.8 L4 4 M10 10 L11.2 11.2 M2.8 11.2 L4 10 M10 4 L11.2 2.8"
+                      stroke="currentColor"
+                      stroke-width="1.2"
+                      stroke-linecap="round"
+                    />
+                  </svg>
+                  Light Exposure
+                </span>
+                <div
+                  class="chip-row"
+                  role="group"
+                  aria-label="Filter by light exposure"
+                >
+                  <button
+                    class="chip"
+                    data-filter="light"
+                    data-value="all"
+                    aria-pressed="true"
+                  >
+                    All
+                  </button>
+                  <button
+                    class="chip"
+                    data-filter="light"
+                    data-value="low"
+                    aria-pressed="false"
+                  >
+                    Low
+                  </button>
+                  <button
+                    class="chip"
+                    data-filter="light"
+                    data-value="medium"
+                    aria-pressed="false"
+                  >
+                    Medium
+                  </button>
+                  <button
+                    class="chip"
+                    data-filter="light"
+                    data-value="bright"
+                    aria-pressed="false"
+                  >
+                    Bright indirect
+                  </button>
+                  <button
+                    class="chip"
+                    data-filter="light"
+                    data-value="direct"
+                    aria-pressed="false"
+                  >
+                    Direct sun
+                  </button>
+                </div>
+              </div>
+
+              <div class="console-block">
+                <span class="console-label">
+                  <svg viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                    <path
+                      d="M7 1.5 C9.5 4 11 6 11 8.2 C11 10.5 9.2 12 7 12 C4.8 12 3 10.5 3 8.2 C3 6 4.5 4 7 1.5 Z"
+                      stroke="currentColor"
+                      stroke-width="1.2"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                  Attention Level
+                </span>
+                <div
+                  class="chip-row"
+                  role="group"
+                  aria-label="Filter by attention level"
+                >
+                  <button
+                    class="chip"
+                    data-filter="care"
+                    data-value="all"
+                    aria-pressed="true"
+                  >
+                    All
+                  </button>
+                  <button
+                    class="chip"
+                    data-filter="care"
+                    data-value="easy"
+                    aria-pressed="false"
+                  >
+                    Quiet
+                  </button>
+                  <button
+                    class="chip"
+                    data-filter="care"
+                    data-value="moderate"
+                    aria-pressed="false"
+                  >
+                    Attentive
+                  </button>
+                  <button
+                    class="chip"
+                    data-filter="care"
+                    data-value="demanding"
+                    aria-pressed="false"
+                  >
+                    Devoted
+                  </button>
+                </div>
+              </div>
+
+              <div class="match-summary" aria-live="polite">
+                <p class="summary-pretitle">The atelier suggests</p>
+                <span class="summary-n" id="summary-count">8</span>
+                <span class="summary-l">Specimens, ready this week</span>
+              </div>
+            </aside>
+
+            <div class="matcher-list reveal" id="matcher-list">
+              <!-- list cards rendered by JS -->
+              <div class="empty-state" id="empty-state">
+                No specimen currently rested for these conditions. Leave your
+                light measurement at the atelier and we will source one within
+                the week.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ─── CURATION CTA ─── -->
+      <section class="curation" id="curation">
+        <div class="frame">
+          <div class="curation-card reveal">
+            <div>
+              <div class="curation-eyebrow">Commissioned Compositions</div>
+              <h2 class="curation-title">
+                Bring the atelier<br />into a <em>specific room.</em>
+              </h2>
+              <p class="curation-text">
+                For residences, restaurants, and quiet offices, we compose green
+                programs on site. A studio botanist measures light through a
+                full day, drafts a planting plan to scale, and returns to plant,
+                prune, and revisit each season.
+              </p>
+              <div class="curation-actions">
+                <a href="#" class="btn btn-solid" id="commission">
+                  Begin a Commission
+                  <svg viewBox="0 0 14 14" fill="none">
+                    <path
+                      d="M2 7 H12 M8.5 3.5 L12 7 L8.5 10.5"
+                      stroke="currentColor"
+                      stroke-width="1.4"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                </a>
+                <a href="#" class="btn btn-ghost">Visit the Atelier</a>
+              </div>
+            </div>
+
+            <div class="curation-services">
+              <div class="service">
+                <span class="service-icon" aria-hidden="true">
+                  <svg viewBox="0 0 20 20" fill="none">
+                    <path
+                      d="M3 17 L10 4 L17 17 Z"
+                      stroke="currentColor"
+                      stroke-width="1.3"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                </span>
+                <div>
+                  <h4>Residential Composition</h4>
+                  <p>
+                    From a single bay window to a full apartment. Two visits, a
+                    planting plan, and quarterly returns.
+                  </p>
+                </div>
+                <svg class="arrow" viewBox="0 0 28 28" fill="none">
+                  <path
+                    d="M6 14 H22 M17 9 L22 14 L17 19"
+                    stroke="currentColor"
+                    stroke-width="1.2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </div>
+              <div class="service">
+                <span class="service-icon" aria-hidden="true">
+                  <svg viewBox="0 0 20 20" fill="none">
+                    <rect
+                      x="3"
+                      y="4"
+                      width="14"
+                      height="12"
+                      rx="1.5"
+                      stroke="currentColor"
+                      stroke-width="1.3"
+                    />
+                    <path
+                      d="M3 8 H17"
+                      stroke="currentColor"
+                      stroke-width="1.3"
+                    />
+                  </svg>
+                </span>
+                <div>
+                  <h4>Hospitality Programs</h4>
+                  <p>
+                    Long-form atmospheres for restaurants, hotels, and
+                    members&rsquo; rooms. Maintained by our travel team.
+                  </p>
+                </div>
+                <svg class="arrow" viewBox="0 0 28 28" fill="none">
+                  <path
+                    d="M6 14 H22 M17 9 L22 14 L17 19"
+                    stroke="currentColor"
+                    stroke-width="1.2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </div>
+              <div class="service">
+                <span class="service-icon" aria-hidden="true">
+                  <svg viewBox="0 0 20 20" fill="none">
+                    <circle
+                      cx="10"
+                      cy="10"
+                      r="7"
+                      stroke="currentColor"
+                      stroke-width="1.3"
+                    />
+                    <path
+                      d="M10 3 V17 M3 10 H17"
+                      stroke="currentColor"
+                      stroke-width="1.1"
+                    />
+                  </svg>
+                </span>
+                <div>
+                  <h4>Studio Cartography</h4>
+                  <p>
+                    A daylight survey of your space, returned as a printed
+                    botanical map of what will thrive and where.
+                  </p>
+                </div>
+                <svg class="arrow" viewBox="0 0 28 28" fill="none">
+                  <path
+                    d="M6 14 H22 M17 9 L22 14 L17 19"
+                    stroke="currentColor"
+                    stroke-width="1.2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ─── FOOTER ─── -->
+      <footer class="foot" id="visit">
+        <div class="frame">
+          <div class="foot-grid">
+            <div>
+              <div class="foot-brand">
+                <svg
+                  class="brand-mark"
+                  viewBox="0 0 32 32"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M9 4 V28"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    stroke-linecap="round"
+                  />
+                  <path
+                    d="M9 6 C15 6 19 8 22 12"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    stroke-linecap="round"
+                    fill="none"
+                  />
+                  <path
+                    d="M9 15 C13.5 15 17 16.5 19 19"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    stroke-linecap="round"
+                    fill="none"
+                  />
+                  <ellipse
+                    cx="22.5"
+                    cy="10.5"
+                    rx="4.5"
+                    ry="2.2"
+                    transform="rotate(-22 22.5 10.5)"
+                    stroke="currentColor"
+                    stroke-width="1.3"
+                    fill="none"
+                  />
+                  <ellipse
+                    cx="19"
+                    cy="17.5"
+                    rx="3.6"
+                    ry="1.8"
+                    transform="rotate(-18 19 17.5)"
+                    stroke="currentColor"
+                    stroke-width="1.3"
+                    fill="none"
+                  />
+                  <circle cx="9" cy="4.2" r="1" fill="currentColor" />
+                </svg>
+                <span class="foot-brand-word">Floria</span>
+              </div>
+              <p class="foot-blurb">
+                A plant atelier and curation studio composing living art pieces
+                for spaces that intend to be lived in slowly.
+              </p>
+              <address class="foot-address">
+                The Atelier &mdash; 218 Gansevoort St, Floor 3<br />
+                New York &amp; Hudson<br />
+                Open by appointment, Thursday &mdash; Sunday
+              </address>
+            </div>
+
+            <div>
+              <h5>The Studio</h5>
+              <ul>
+                <li><a href="#collection">Current Selection</a></li>
+                <li><a href="#matcher">Matched Care</a></li>
+                <li><a href="#curation">Custom Commissions</a></li>
+                <li><a href="#">Field Notes</a></li>
+                <li><a href="#">Studio Ceramics</a></li>
+              </ul>
+            </div>
+
+            <div>
+              <h5>Quiet Counsel</h5>
+              <ul>
+                <li><a href="#">Visit by Appointment</a></li>
+                <li><a href="#">Care &amp; Watering Guide</a></li>
+                <li><a href="#">Returns &amp; Replanting</a></li>
+                <li><a href="#">Trade Programs</a></li>
+                <li><a href="#">Press &amp; Editorial</a></li>
+              </ul>
+            </div>
+
+            <div>
+              <h5>The Field Letter</h5>
+              <div class="foot-subscribe">
+                <p>
+                  A short letter from the atelier four times a year &mdash;
+                  arrivals, the cuttings we are propagating, and notes from the
+                  greenhouses.
+                </p>
+                <form
+                  class="foot-form"
+                  onsubmit="
+                    event.preventDefault();
+                    this.querySelector('button').innerText = 'Subscribed';
+                  "
+                >
+                  <input
+                    type="email"
+                    placeholder="your address"
+                    aria-label="Email address"
+                    required
+                  />
+                  <button type="submit">
+                    Subscribe
+                    <svg viewBox="0 0 14 14" fill="none">
+                      <path
+                        d="M2 7 H12 M8.5 3.5 L12 7 L8.5 10.5"
+                        stroke="currentColor"
+                        stroke-width="1.4"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      />
+                    </svg>
+                  </button>
+                </form>
+              </div>
+            </div>
+          </div>
+
+          <div class="foot-bar">
+            <span>&copy; 2026 Floria Atelier. Tended quietly in New York.</span>
+            <div class="legal">
+              <a href="#">Privacy</a>
+              <a href="#">Terms</a>
+              <a href="#">Atelier Practices</a>
+            </div>
+          </div>
+        </div>
+      </footer>
+    </main>
+
+    <script>
+      (function () {
+        "use strict";
+
+        /* ── Data: the specimens ── */
+        const specimens = [
+          {
+            name: "Alocasia Frydek",
+            latin: "Alocasia micholitziana",
+            sub: "Velvet, low-held, theatrical",
+            price: "$ 185",
+            light: "medium",
+            care: "moderate",
+            height: "0.6 m",
+            tag: "Rested",
+            tagClass: "",
+            img: "https://images.unsplash.com/photo-1602923668104-8f9e03e77e62?auto=format&fit=crop&w=900&q=80",
+            alt: "A potted Alocasia Frydek with deep velvet-green leaves and silver veining",
+          },
+          {
+            name: "Ficus Audrey",
+            latin: "Ficus benghalensis",
+            sub: "A quieter sibling of the Lyrata",
+            price: "$ 240",
+            light: "bright",
+            care: "easy",
+            height: "1.4 m",
+            tag: "House Favorite",
+            tagClass: "",
+            img: "https://images.unsplash.com/photo-1416879595882-3373a0480b5b?auto=format&fit=crop&w=900&q=80",
+            alt: "A young Ficus Audrey with soft matte leaves and pale veining, in a stone planter",
+          },
+          {
+            name: "Philodendron Gloriosum",
+            latin: "Philodendron gloriosum",
+            sub: "Heart-shaped, crystalline, ground-running",
+            price: "$ 320",
+            light: "medium",
+            care: "moderate",
+            height: "0.5 m",
+            tag: "Limited",
+            tagClass: "rare",
+            img: "https://images.unsplash.com/photo-1545241047-6083a3684587?auto=format&fit=crop&w=900&q=80",
+            alt: "A heart-shaped Philodendron Gloriosum leaf with white silver veining over deep green",
+          },
+          {
+            name: "Monstera Albo",
+            latin: "Monstera deliciosa var. borsigiana albo",
+            sub: "Variegation by patience, never by stress",
+            price: "$ 680",
+            light: "bright",
+            care: "demanding",
+            height: "0.9 m",
+            tag: "Atelier Reserve",
+            tagClass: "rare",
+            img: "https://images.unsplash.com/photo-1485955900006-10f4d324d411?auto=format&fit=crop&w=900&q=80",
+            alt: "A Monstera deliciosa Albo specimen with marbled cream and green leaves",
+          },
+          {
+            name: "Anthurium Clarinervium",
+            latin: "Anthurium clarinervium",
+            sub: "Lacework on a near-black ground",
+            price: "$ 145",
+            light: "low",
+            care: "moderate",
+            height: "0.45 m",
+            tag: "Rested",
+            tagClass: "",
+            img: "https://images.unsplash.com/photo-1459411552884-841db9b3cc2a?auto=format&fit=crop&w=900&q=80",
+            alt: "An Anthurium Clarinervium leaf with bright white veins on near-black green",
+          },
+          {
+            name: "Strelitzia Nicolai",
+            latin: "Strelitzia nicolai",
+            sub: "A room held open by sails",
+            price: "$ 390",
+            light: "direct",
+            care: "easy",
+            height: "2.1 m",
+            tag: "Mature Specimen",
+            tagClass: "",
+            img: "https://images.unsplash.com/photo-1466692476868-aef1dfb1e735?auto=format&fit=crop&w=900&q=80",
+            alt: "A tall Strelitzia Nicolai with broad paddle-shaped leaves in soft daylight",
+          },
+          {
+            name: "Calathea Orbifolia",
+            latin: "Goeppertia orbifolia",
+            sub: "Silvered cathedral leaves, low and broad",
+            price: "$ 128",
+            light: "low",
+            care: "demanding",
+            height: "0.5 m",
+            tag: "Rested",
+            tagClass: "",
+            img: "https://images.unsplash.com/photo-1509423350716-97f9360b4e09?auto=format&fit=crop&w=900&q=80",
+            alt: "A Calathea Orbifolia with rounded silvered-green striped leaves",
+          },
+          {
+            name: "Ficus Lyrata",
+            latin: "Ficus lyrata",
+            sub: "The standing composition, fully grown",
+            price: "$ 295",
+            light: "bright",
+            care: "moderate",
+            height: "1.7 m",
+            tag: "House Favorite",
+            tagClass: "",
+            img: "https://images.unsplash.com/photo-1492552181161-62217fc3076d?auto=format&fit=crop&w=900&q=80",
+            alt: "A tall Ficus Lyrata fiddle-leaf fig with deep glossy leaves",
+          },
+        ];
+
+        const lightLabel = {
+          low: "Low light",
+          medium: "Medium",
+          bright: "Bright indirect",
+          direct: "Direct sun",
+        };
+        const careLabel = {
+          easy: "Quiet care",
+          moderate: "Attentive",
+          demanding: "Devoted",
+        };
+
+        /* ── Inline icons (escaped for innerHTML) ── */
+        const ICON_LIGHT =
+          '<svg viewBox="0 0 14 14" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="2.4" stroke="currentColor" stroke-width="1.2"/><path d="M7 1.2 V3 M7 11 V12.8 M1.2 7 H3 M11 7 H12.8 M2.8 2.8 L4 4 M10 10 L11.2 11.2 M2.8 11.2 L4 10 M10 4 L11.2 2.8" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>';
+        const ICON_DROP =
+          '<svg viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M7 1.5 C9.5 4 11 6 11 8.2 C11 10.5 9.2 12 7 12 C4.8 12 3 10.5 3 8.2 C3 6 4.5 4 7 1.5 Z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>';
+        const ICON_PLUS =
+          '<svg viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M6 2 V10 M2 6 H10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
+        const ICON_CHECK =
+          '<svg viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2.5 6.5 L5 9 L9.5 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+        /* Showcase card (vertical, full image, hover quick-add) */
+        function cardMarkup(s, idx) {
+          return `
+      <article class="card" data-light="${s.light}" data-care="${s.care}" style="--i:${idx}">
+        <div class="card-media">
+          ${s.tag ? `<span class="card-tag ${s.tagClass}">${s.tag}</span>` : ""}
+          <img
+            src="${s.img}"
+            alt="${s.alt}"
+            loading="lazy"
+            decoding="async"
+          />
+          <button class="quick-add" type="button" aria-label="Add ${s.name} to your atelier">
+            <span>Add to Atelier &mdash; ${s.price}</span>
+            <span class="icon" aria-hidden="true">${ICON_PLUS}</span>
+          </button>
+        </div>
+        <div class="card-body">
+          <div class="card-row">
+            <h3 class="card-name">${s.name}</h3>
+            <span class="card-price">${s.price}</span>
+          </div>
+          <p class="card-sub">${s.sub}</p>
+          <div class="card-attrs">
+            <span class="card-attr">${ICON_LIGHT}${lightLabel[s.light]}</span>
+            <span class="card-attr">${ICON_DROP}${careLabel[s.care]}</span>
+            <span class="card-attr">${s.height}</span>
+          </div>
+        </div>
+      </article>`;
+        }
+
+        /* Matcher list card (horizontal, image left, details right, explicit CTA) */
+        function listCardMarkup(s) {
+          return `
+      <article class="list-card" data-light="${s.light}" data-care="${s.care}">
+        <div class="list-card-media">
+          <img src="${s.img}" alt="${s.alt}" loading="lazy" decoding="async" />
+        </div>
+        <div class="list-card-body">
+          <h3 class="list-card-name">${s.name}</h3>
+          <p class="list-card-latin">${s.latin}</p>
+          <div class="list-card-meta">
+            <span>${ICON_LIGHT}${lightLabel[s.light]}</span>
+            <span class="sep"></span>
+            <span>${ICON_DROP}${careLabel[s.care]}</span>
+            <span class="sep"></span>
+            <span>${s.height}</span>
+          </div>
+        </div>
+        <div class="list-card-aside">
+          <span class="list-card-price">${s.price}</span>
+          <button class="list-card-cta" type="button" aria-label="Reserve ${s.name}">
+            <span>Reserve</span>
+            <svg viewBox="0 0 12 12" fill="none"><path d="M2 6 H10 M7 3 L10 6 L7 9" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+      </article>`;
+        }
+
+        /* ── Render collections ── */
+        const collectionGrid = document.getElementById("collection-grid");
+        const matcherList = document.getElementById("matcher-list");
+        const emptyState = document.getElementById("empty-state");
+
+        collectionGrid.innerHTML = specimens.map(cardMarkup).join("");
+        // Insert horizontal list cards before the existing empty-state element
+        emptyState.insertAdjacentHTML(
+          "beforebegin",
+          specimens.map(listCardMarkup).join(""),
+        );
+
+        /* ── Botanical SVG fallback for any image that fails to load ── */
+        function botanicalFallback() {
+          return `
+      <svg class="botanical-fallback" viewBox="0 0 200 280" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg"
+           style="position:absolute;inset:0;width:100%;height:100%;display:block">
+        <defs>
+          <radialGradient id="bf-bg" cx="50%" cy="25%" r="80%">
+            <stop offset="0%" stop-color="oklch(0.92 0.022 130)"/>
+            <stop offset="100%" stop-color="oklch(0.62 0.045 138)"/>
+          </radialGradient>
+        </defs>
+        <rect width="200" height="280" fill="url(#bf-bg)"/>
+        <g stroke="oklch(0.22 0.05 150 / 0.78)" stroke-width="1.1" fill="none" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M100 282 V72"/>
+          <path d="M100 244 Q70 230, 46 200 Q66 218, 92 226"/>
+          <path d="M100 214 Q132 200, 156 168 Q134 186, 108 196"/>
+          <path d="M100 178 Q66 168, 44 138 Q66 156, 92 166"/>
+          <path d="M100 144 Q132 134, 158 102 Q132 122, 108 134"/>
+          <path d="M100 110 Q86 94, 82 76"/>
+          <path d="M100 110 Q114 94, 118 76"/>
+        </g>
+        <g fill="oklch(0.22 0.05 150 / 0.85)">
+          <circle cx="100" cy="68" r="4.5"/>
+          <circle cx="100" cy="68" r="1.6" fill="oklch(0.92 0.022 130)"/>
+        </g>
+      </svg>`;
+        }
+
+        /* ── Image fade-in on load + graceful fallback on error ── */
+        function bindImageFade(root) {
+          root.querySelectorAll("img").forEach((img) => {
+            const handleError = () => {
+              img.style.display = "none";
+              const wrap = img.closest(
+                ".card-media, .list-card-media, .hero-image-wrap",
+              );
+              if (wrap && !wrap.querySelector(".botanical-fallback")) {
+                wrap.insertAdjacentHTML("afterbegin", botanicalFallback());
+              }
+            };
+            if (img.complete) {
+              if (img.naturalWidth > 0) {
+                img.classList.add("loaded");
+              } else {
+                handleError();
+              }
+            } else {
+              img.addEventListener("load", () => img.classList.add("loaded"), {
+                once: true,
+              });
+              img.addEventListener("error", handleError, { once: true });
+            }
+          });
+        }
+        bindImageFade(document);
+
+        /* ── Quick-add behavior ── */
+        document.addEventListener("click", (e) => {
+          const btn = e.target.closest(".quick-add");
+          if (!btn) return;
+          e.preventDefault();
+          if (btn.classList.contains("added")) return;
+          btn.classList.add("added");
+          const label = btn.querySelector("span:first-child");
+          const original = label.textContent;
+          label.textContent = "Held for you";
+          const icon = btn.querySelector(".icon");
+          icon.innerHTML = ICON_CHECK;
+          setTimeout(() => {
+            btn.classList.remove("added");
+            label.textContent = original;
+            icon.innerHTML = ICON_PLUS;
+          }, 2400);
+        });
+
+        /* ── Quick-add behavior for the matcher list "Reserve" buttons ── */
+        document.addEventListener("click", (e) => {
+          const cta = e.target.closest(".list-card-cta");
+          if (!cta) return;
+          e.preventDefault();
+          if (cta.classList.contains("added")) return;
+          cta.classList.add("added");
+          const labelSpan = cta.querySelector("span");
+          const original = labelSpan ? labelSpan.textContent : "";
+          if (labelSpan) labelSpan.textContent = "Held";
+          setTimeout(() => {
+            cta.classList.remove("added");
+            if (labelSpan) labelSpan.textContent = original;
+          }, 2400);
+        });
+
+        /* ── Filter logic for the matcher console ── */
+        const state = { light: "all", care: "all" };
+        const listCards = matcherList.querySelectorAll(".list-card");
+        const summaryCount = document.getElementById("summary-count");
+
+        function applyFilter() {
+          let visible = 0;
+          listCards.forEach((card) => {
+            const okLight =
+              state.light === "all" || card.dataset.light === state.light;
+            const okCare =
+              state.care === "all" || card.dataset.care === state.care;
+            const show = okLight && okCare;
+            card.classList.toggle("hidden", !show);
+            if (show) visible++;
+          });
+          if (summaryCount) {
+            summaryCount.textContent = String(visible).padStart(2, "0");
+          }
+          emptyState.classList.toggle("show", visible === 0);
+        }
+
+        document.querySelectorAll(".chip").forEach((chip) => {
+          chip.addEventListener("click", () => {
+            const facet = chip.dataset.filter;
+            const value = chip.dataset.value;
+            state[facet] = value;
+            document
+              .querySelectorAll(`.chip[data-filter="${facet}"]`)
+              .forEach((c) => {
+                c.setAttribute("aria-pressed", c === chip ? "true" : "false");
+              });
+            applyFilter();
+          });
+        });
+        applyFilter();
+
+        /* ── Reveal on scroll ── */
+        const io = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add("in");
+                // Stagger children if present
+                if (entry.target.classList.contains("reveal-stagger")) {
+                  [...entry.target.children].forEach((child, i) => {
+                    child.style.transitionDelay = i * 80 + "ms";
+                  });
+                }
+                io.unobserve(entry.target);
+              }
+            });
+          },
+          { threshold: 0.12, rootMargin: "0px 0px -40px 0px" },
+        );
+
+        document
+          .querySelectorAll(".reveal, .reveal-stagger")
+          .forEach((el) => io.observe(el));
+
+        /* ── Smooth anchor scrolling, respecting reduced motion ── */
+        const prefersReduced = window.matchMedia(
+          "(prefers-reduced-motion: reduce)",
+        ).matches;
+        document.querySelectorAll('a[href^="#"]').forEach((a) => {
+          a.addEventListener("click", (e) => {
+            const id = a.getAttribute("href");
+            if (!id || id === "#" || id.length < 2) return;
+            const target = document.querySelector(id);
+            if (!target) return;
+            e.preventDefault();
+            target.scrollIntoView({
+              behavior: prefersReduced ? "auto" : "smooth",
+              block: "start",
+            });
+          });
+        });
+      })();
+    </script>
+  </body>
+</html>

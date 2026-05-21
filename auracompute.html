@@ -1,0 +1,1808 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<title>AuraCompute · Runtime for autonomous AI</title>
+<meta name="description" content="The runtime for autonomous AI agents. Isolated, persistent, observable. 47 regions, sub-15ms scheduling, four-nines uptime." />
+<link rel="icon" type="image/svg+xml" href='data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><defs><radialGradient id="g" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="%23ff8ad1"/><stop offset=".55" stop-color="%237b4dff"/><stop offset="1" stop-color="%2300e6c3"/></radialGradient></defs><circle cx="16" cy="16" r="14" fill="url(%23g)"/><circle cx="16" cy="16" r="6" fill="%230a0a0c"/></svg>' />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<style>
+/* ------------------------------------------------------------------
+   Tokens
+------------------------------------------------------------------ */
+:root {
+  --canvas:        oklch(0.105 0.012 285);
+  --canvas-2:      oklch(0.135 0.018 287);
+  --canvas-3:      oklch(0.175 0.022 290);
+  --ink:           oklch(0.985 0.004 285);
+  --ink-2:         oklch(0.86  0.007 285);
+  --ink-3:         oklch(0.66  0.012 285);
+  --ink-4:         oklch(0.48  0.014 285);
+  --ink-5:         oklch(0.32  0.012 287);
+
+  --line:          oklch(1 0 0 / 0.075);
+  --line-2:        oklch(1 0 0 / 0.135);
+  --line-bright:   oklch(1 0 0 / 0.22);
+
+  --pink:          oklch(0.78 0.18 358);
+  --purple:        oklch(0.62 0.22 296);
+  --teal:          oklch(0.84 0.16 195);
+  --live:          oklch(0.84 0.21 148);
+  --amber:         oklch(0.84 0.16 78);
+
+  --radius-sm: 10px;
+  --radius:    18px;
+  --radius-lg: 26px;
+  --radius-xl: 34px;
+
+  --shadow-card: 0 1px 0 oklch(1 0 0 / 0.04) inset, 0 30px 60px -30px oklch(0 0 0 / 0.8);
+  --shadow-pill: 0 1px 0 oklch(1 0 0 / 0.16) inset, 0 8px 24px -10px oklch(0 0 0 / 0.7);
+
+  --ease:        cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-soft:   cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-out:    cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-press:  cubic-bezier(0.4, 0, 0.6, 1);
+
+  --font-sans: "Bricolage Grotesque", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --max:       1240px;
+}
+
+/* ------------------------------------------------------------------
+   Reset
+------------------------------------------------------------------ */
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  font-family: var(--font-sans);
+  background: var(--canvas);
+  color: var(--ink);
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: -0.005em;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+  font-feature-settings: "ss01", "ss02", "cv11";
+}
+img, svg { display: block; max-width: 100%; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+a { color: inherit; text-decoration: none; }
+::selection { background: oklch(0.62 0.22 296 / 0.55); color: var(--ink); }
+
+/* ------------------------------------------------------------------
+   Ambient backdrop. Layered gradients + grain. Behind everything.
+------------------------------------------------------------------ */
+.backdrop {
+  position: fixed; inset: 0; z-index: -2;
+  background: var(--canvas);
+  overflow: hidden;
+  pointer-events: none;
+}
+.backdrop::before {
+  content: "";
+  position: absolute;
+  inset: -10%;
+  background:
+    radial-gradient(50rem 35rem at 18% -10%, oklch(0.62 0.22 296 / 0.32), transparent 60%),
+    radial-gradient(40rem 32rem at 92% 8%,  oklch(0.78 0.18 358 / 0.22), transparent 65%),
+    radial-gradient(55rem 40rem at 50% 110%, oklch(0.84 0.16 195 / 0.18), transparent 60%),
+    radial-gradient(28rem 24rem at 8% 65%,  oklch(0.84 0.16 195 / 0.10), transparent 70%);
+  filter: blur(2px);
+}
+.backdrop::after {
+  /* Subtle film-grain: removes the flat-CSS gradient look. */
+  content: "";
+  position: absolute; inset: 0;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.06 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+  opacity: 0.55;
+  mix-blend-mode: overlay;
+}
+
+/* ------------------------------------------------------------------
+   Shared layout
+------------------------------------------------------------------ */
+.wrap {
+  width: 100%;
+  max-width: var(--max);
+  margin-inline: auto;
+  padding-inline: clamp(20px, 4vw, 40px);
+}
+
+/* ------------------------------------------------------------------
+   Navigation
+------------------------------------------------------------------ */
+.nav-shell {
+  position: fixed;
+  top: clamp(14px, 2.4vw, 22px);
+  left: 0; right: 0;
+  z-index: 50;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+.nav {
+  pointer-events: auto;
+  width: min(calc(100% - 28px), 1080px);
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 10px 12px 10px 18px;
+  border-radius: 999px;
+  background: oklch(0.12 0.012 285 / 0.55);
+  border: 1px solid var(--line-2);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  box-shadow: var(--shadow-pill);
+  position: relative;
+  isolation: isolate;
+}
+.nav::before {
+  /* faint top-edge highlight */
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(180deg, oklch(1 0 0 / 0.18), oklch(1 0 0 / 0));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+.nav .brand {
+  display: inline-flex; align-items: center; gap: 10px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  font-size: 16px;
+  padding-right: 8px;
+}
+.brand-mark { width: 22px; height: 22px; flex: none; }
+.nav-links {
+  display: none;
+  align-items: center;
+  gap: 4px;
+  margin-inline: 6px;
+}
+.nav-links a {
+  font-size: 14px;
+  font-weight: 450;
+  color: var(--ink-3);
+  padding: 8px 12px;
+  border-radius: 999px;
+  transition: color 160ms var(--ease-out), background 200ms var(--ease-out);
+  position: relative;
+}
+@media (hover: hover) and (pointer: fine) {
+  .nav-links a:hover { color: var(--ink); background: oklch(1 0 0 / 0.04); }
+}
+.nav-spacer { flex: 1; }
+.nav-cta {
+  display: inline-flex; align-items: center; gap: 10px;
+  padding: 8px 8px 8px 18px;
+  font-size: 14px;
+  font-weight: 500;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--canvas);
+  letter-spacing: -0.01em;
+  transition: transform 220ms var(--ease-out), box-shadow 240ms var(--ease-out), background 200ms var(--ease-out);
+  box-shadow:
+    0 0 0 0 oklch(0.62 0.22 296 / 0),
+    0 1px 0 oklch(1 0 0 / 0.7) inset,
+    0 8px 24px -8px oklch(0.62 0.22 296 / 0.55);
+  position: relative;
+}
+.nav-cta .nub {
+  width: 26px; height: 26px;
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 999px;
+  background: oklch(0 0 0 / 0.10);
+  color: var(--canvas);
+  box-shadow: inset 0 0 0 1px oklch(0 0 0 / 0.10);
+  transition: transform 280ms var(--ease-out);
+}
+.nav-cta .nub svg { width: 11px; height: 11px; }
+@media (hover: hover) and (pointer: fine) {
+  .nav-cta:hover {
+    transform: scale(1.02);
+    box-shadow:
+      0 0 0 6px oklch(0.62 0.22 296 / 0.10),
+      0 1px 0 oklch(1 0 0 / 0.7) inset,
+      0 16px 36px -10px oklch(0.62 0.22 296 / 0.65);
+  }
+  .nav-cta:hover .nub { transform: translateX(2px); }
+}
+.nav-cta:active { transform: scale(0.97); transition-duration: 120ms; }
+.nav-signin {
+  display: none;
+  font-size: 14px;
+  color: var(--ink-2);
+  padding: 8px 12px;
+  border-radius: 999px;
+  transition: color 160ms var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .nav-signin:hover { color: var(--ink); }
+}
+
+@media (min-width: 760px) {
+  .nav-links { display: inline-flex; }
+  .nav-signin { display: inline-flex; align-items: center; }
+}
+
+/* ------------------------------------------------------------------
+   Hero
+------------------------------------------------------------------ */
+.hero {
+  padding-top: clamp(140px, 18vh, 200px);
+  padding-bottom: clamp(110px, 14vh, 180px);
+  position: relative;
+}
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 12px 7px 8px;
+  border-radius: 999px;
+  background: oklch(0.16 0.018 290 / 0.6);
+  border: 1px solid var(--line-2);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  color: var(--ink-2);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+.eyebrow .dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--live);
+  box-shadow: 0 0 0 4px oklch(0.84 0.21 148 / 0.18), 0 0 14px oklch(0.84 0.21 148 / 0.6);
+  position: relative;
+}
+.eyebrow .dot::before {
+  content: "";
+  position: absolute; inset: -4px;
+  border-radius: 50%;
+  border: 1px solid oklch(0.84 0.21 148 / 0.55);
+  animation: ripple 2.4s linear infinite;
+}
+@keyframes ripple {
+  0%   { transform: scale(0.6); opacity: 0.85; }
+  80%  { opacity: 0; }
+  100% { transform: scale(2.0); opacity: 0; }
+}
+
+.headline {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: clamp(46px, 9.4vw, 132px);
+  line-height: 0.94;
+  letter-spacing: clamp(-0.045em, -0.022em - 0.18vw, -0.025em);
+  margin: 26px 0 0;
+  font-feature-settings: "ss01";
+}
+.headline .accent {
+  font-weight: 800;
+  font-style: italic;
+  background: linear-gradient(96deg,
+    oklch(0.86 0.16 200) 0%,
+    oklch(0.78 0.18 358) 48%,
+    oklch(0.66 0.22 296) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 24px oklch(0.78 0.18 358 / 0.25))
+          drop-shadow(0 0 64px oklch(0.62 0.22 296 / 0.18));
+  padding-right: 0.04em;
+}
+.headline .light { font-weight: 200; color: var(--ink-2); letter-spacing: -0.025em; }
+
+.subhead {
+  max-width: 60ch;
+  margin: 28px 0 0;
+  font-size: clamp(17px, 1.6vw, 21px);
+  line-height: 1.55;
+  color: var(--ink-3);
+  font-weight: 400;
+}
+.subhead strong { color: var(--ink); font-weight: 500; }
+
+.cta-row {
+  display: flex; flex-wrap: wrap; gap: 12px;
+  margin-top: 38px;
+  align-items: center;
+}
+.btn {
+  display: inline-flex; align-items: center; gap: 10px;
+  padding: 11px 12px 11px 22px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  transition: transform 200ms var(--ease-out), background 200ms var(--ease-out), border-color 200ms var(--ease-out), box-shadow 240ms var(--ease-out);
+  border: 1px solid transparent;
+}
+.btn:active { transform: scale(0.97); transition-duration: 120ms; }
+.btn-primary {
+  background: var(--ink);
+  color: var(--canvas);
+  box-shadow:
+    0 0 0 0 oklch(0.62 0.22 296 / 0),
+    0 1px 0 oklch(1 0 0 / 0.7) inset,
+    0 12px 28px -10px oklch(0.62 0.22 296 / 0.5);
+}
+.btn-primary .nub {
+  width: 30px; height: 30px;
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 999px;
+  background: oklch(0 0 0 / 0.10);
+  color: var(--canvas);
+  box-shadow: inset 0 0 0 1px oklch(0 0 0 / 0.10);
+  transition: transform 280ms var(--ease-out);
+  flex: none;
+}
+.btn-primary .nub svg { width: 12px; height: 12px; }
+.btn-ghost {
+  background: oklch(1 0 0 / 0.02);
+  color: var(--ink);
+  border-color: var(--line-2);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  padding: 11px 22px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .btn-primary:hover {
+    transform: translateY(-1px);
+    box-shadow:
+      0 0 0 8px oklch(0.62 0.22 296 / 0.10),
+      0 1px 0 oklch(1 0 0 / 0.7) inset,
+      0 20px 40px -12px oklch(0.62 0.22 296 / 0.65);
+  }
+  .btn-primary:hover .nub { transform: translateX(2px); }
+  .btn-ghost:hover {
+    background: oklch(1 0 0 / 0.06);
+    border-color: var(--line-bright);
+    transform: translateY(-1px);
+  }
+}
+.btn .kbd {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  padding: 3px 7px 4px;
+  border-radius: 7px;
+  border: 1px solid var(--line-2);
+  color: var(--ink-2);
+  background: linear-gradient(180deg, oklch(1 0 0 / 0.085), oklch(1 0 0 / 0.02));
+  box-shadow:
+    inset 0 1px 0 oklch(1 0 0 / 0.16),
+    inset 0 -1px 0 oklch(0 0 0 / 0.32);
+  margin-left: 4px;
+  letter-spacing: 0;
+}
+
+/* live "mesh" counter */
+.mesh-line {
+  margin-top: 56px;
+  display: flex; flex-wrap: wrap;
+  gap: clamp(20px, 5vw, 64px) clamp(28px, 6vw, 80px);
+  color: var(--ink-3);
+  font-size: 13px;
+  font-family: var(--font-mono);
+  align-items: baseline;
+  border-top: 1px solid var(--line);
+  padding-top: 22px;
+}
+.mesh-line .pair { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.mesh-line .v { color: var(--ink); font-size: 22px; font-family: var(--font-sans); letter-spacing: -0.02em; font-weight: 500; font-variant-numeric: tabular-nums; }
+.mesh-line .l { color: var(--ink-4); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; }
+
+/* ------------------------------------------------------------------
+   Section header
+------------------------------------------------------------------ */
+.section {
+  padding-block: clamp(88px, 12vh, 144px);
+  position: relative;
+}
+.section + .section {
+  padding-top: clamp(64px, 8vh, 104px);
+}
+.section-head {
+  display: flex; align-items: flex-end; justify-content: space-between;
+  gap: 24px; flex-wrap: wrap;
+  margin-bottom: clamp(36px, 5vw, 64px);
+}
+.section-head .kicker {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ink-4);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 14px;
+}
+.section-head h2 {
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-size: clamp(30px, 4.4vw, 56px);
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+  margin: 0;
+  max-width: 22ch;
+}
+.section-head h2 em { font-style: italic; font-weight: 700; color: var(--ink); }
+.section-head .note {
+  max-width: 38ch;
+  color: var(--ink-3);
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+/* ------------------------------------------------------------------
+   Bento
+------------------------------------------------------------------ */
+.bento {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+@media (min-width: 720px) {
+  .bento { grid-template-columns: repeat(2, 1fr); }
+}
+@media (min-width: 1080px) {
+  .bento {
+    grid-template-columns: repeat(12, 1fr);
+    grid-auto-rows: minmax(0, auto);
+    gap: 16px;
+  }
+  .bento .c-uptime      { grid-column: span 5; grid-row: span 1; }
+  .bento .c-latency     { grid-column: span 4; grid-row: span 1; }
+  .bento .c-regions     { grid-column: span 3; grid-row: span 2; }
+  .bento .c-throughput  { grid-column: span 5; grid-row: span 1; }
+  .bento .c-orchestra   { grid-column: span 4; grid-row: span 1; }
+  .bento .c-aegis       { grid-column: span 12; grid-row: span 1; }
+}
+.bento .c-orchestra { border-radius: var(--radius); }
+.bento .c-aegis     { border-radius: var(--radius-xl); }
+
+.card {
+  position: relative;
+  background:
+    radial-gradient(80% 120% at 0% 0%, oklch(0.18 0.022 290 / 0.6), transparent 60%),
+    linear-gradient(180deg, oklch(0.135 0.018 287), oklch(0.12 0.014 287));
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: clamp(20px, 2.4vw, 30px);
+  overflow: hidden;
+  isolation: isolate;
+  transition: transform 260ms var(--ease-out), border-color 200ms var(--ease-out), box-shadow 280ms var(--ease-out);
+  box-shadow: var(--shadow-card);
+}
+.card::before {
+  content: "";
+  position: absolute; inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(140deg, oklch(1 0 0 / 0.16), oklch(1 0 0 / 0) 35%, oklch(1 0 0 / 0) 65%, oklch(1 0 0 / 0.1));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+          mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+          mask-composite: exclude;
+  pointer-events: none;
+  transition: background 240ms var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .card:hover {
+    transform: translateY(-3px);
+    border-color: var(--line-2);
+    box-shadow:
+      0 1px 0 oklch(1 0 0 / 0.06) inset,
+      0 50px 80px -40px oklch(0.62 0.22 296 / 0.40),
+      0 0 0 1px oklch(1 0 0 / 0.04);
+  }
+  .card:hover::before {
+    background: linear-gradient(140deg, oklch(1 0 0 / 0.28), oklch(1 0 0 / 0) 35%, oklch(1 0 0 / 0) 65%, oklch(1 0 0 / 0.18));
+  }
+}
+
+.card-head {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.card-kicker {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-4);
+}
+.card-tag {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: var(--ink-3);
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line-2);
+  background: oklch(1 0 0 / 0.02);
+  display: inline-flex; align-items: center; gap: 7px;
+}
+.tag-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--live);
+  box-shadow: 0 0 0 3px oklch(0.84 0.21 148 / 0.2), 0 0 10px oklch(0.84 0.21 148 / 0.55);
+  animation: blink 2.4s linear infinite;
+}
+.tag-dot.static { animation: none; }
+@keyframes blink {
+  0%, 70%  { opacity: 1; }
+  85%      { opacity: 0.4; }
+  100%     { opacity: 1; }
+}
+
+.metric {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: clamp(54px, 7vw, 96px);
+  line-height: 0.95;
+  letter-spacing: -0.045em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+.metric .unit {
+  font-size: 0.42em;
+  color: var(--ink-3);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  margin-left: 8px;
+  vertical-align: 0.16em;
+}
+.metric-sub {
+  margin-top: 12px;
+  color: var(--ink-3);
+  font-size: 14px;
+  max-width: 36ch;
+  line-height: 1.5;
+}
+.metric-mini {
+  margin-top: 18px;
+  display: flex;
+  gap: 28px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-4);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.metric-mini b { color: var(--ink-2); font-family: var(--font-sans); font-size: 14px; font-weight: 500; letter-spacing: -0.01em; text-transform: none; }
+
+/* latency sparkline */
+.spark-wrap { margin-top: 18px; position: relative; }
+.spark {
+  width: 100%;
+  height: 96px;
+  display: block;
+}
+#spark-head { filter: drop-shadow(0 0 6px #fff) drop-shadow(0 0 14px #ff8ad1); }
+#spark-ring {
+  transform-origin: center; transform-box: fill-box;
+  animation: sparkPulse 2.2s linear infinite;
+}
+@keyframes sparkPulse {
+  0%   { transform: scale(0.6); opacity: 0.7; }
+  85%  { opacity: 0; }
+  100% { transform: scale(2.2); opacity: 0; }
+}
+.spark-axis {
+  display: flex; justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--ink-5);
+  margin-top: 8px;
+  letter-spacing: 0.06em;
+}
+
+/* regions / network cluster (tall card) */
+.c-regions {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.c-regions .metric { font-size: clamp(46px, 5.6vw, 76px); }
+.cluster-wrap {
+  flex: 1;
+  min-height: 220px;
+  position: relative;
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: radial-gradient(60% 60% at 50% 50%, oklch(0.16 0.02 290 / 0.7), transparent 70%);
+  border: 1px solid var(--line);
+}
+.cluster-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.cluster-pulse circle { transform-origin: center; transform-box: fill-box; }
+
+/* throughput */
+.c-throughput { display: flex; flex-direction: column; }
+.bar-track {
+  margin-top: 22px;
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  background: oklch(1 0 0 / 0.05);
+  overflow: hidden;
+  position: relative;
+}
+.bar-fill {
+  position: absolute; left: 0; top: 0; bottom: 0;
+  width: 78%;
+  background: linear-gradient(90deg, var(--purple), var(--pink));
+  border-radius: inherit;
+  box-shadow: 0 0 18px oklch(0.62 0.22 296 / 0.45);
+  animation: throughput 7s linear infinite;
+}
+@keyframes throughput {
+  0%, 100% { width: 72%; }
+  50%      { width: 84%; }
+}
+.legend { margin-top: 16px; display: flex; gap: 18px; flex-wrap: wrap;
+  font-family: var(--font-mono); font-size: 11px; color: var(--ink-4); letter-spacing: 0.04em; text-transform: uppercase; }
+.legend .sw { width: 10px; height: 10px; border-radius: 3px; display: inline-block; margin-right: 8px; vertical-align: -1px; }
+
+/* orchestra */
+.c-orchestra .stack {
+  margin-top: 22px;
+  display: grid;
+  gap: 8px;
+}
+.task {
+  display: grid;
+  grid-template-columns: 22px 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  background: oklch(1 0 0 / 0.025);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  font-size: 13px;
+}
+.task .id { font-family: var(--font-mono); font-size: 11px; color: var(--ink-4); }
+.task .lbl { color: var(--ink-2); }
+.task .state {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border-radius: 6px;
+}
+.state.run  { color: oklch(0.86 0.16 200); background: oklch(0.86 0.16 200 / 0.10); }
+.state.ok   { color: var(--live);          background: oklch(0.84 0.21 148 / 0.10); }
+.state.wait { color: var(--amber);         background: oklch(0.84 0.16 78  / 0.10); }
+
+/* aegis (wide) */
+.c-aegis {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 28px;
+  align-items: center;
+}
+@media (min-width: 760px) {
+  .c-aegis { grid-template-columns: 1.05fr 1fr; }
+}
+.aegis-text h3 {
+  margin: 8px 0 14px;
+  font-size: clamp(22px, 2.4vw, 32px);
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  line-height: 1.12;
+}
+.aegis-text p { margin: 0; color: var(--ink-3); font-size: 15px; line-height: 1.55; max-width: 50ch; }
+.aegis-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+.chip {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 14px 14px 16px;
+  background: oklch(1 0 0 / 0.018);
+  transition: border-color 240ms var(--ease), background 240ms var(--ease);
+}
+@media (hover: hover) and (pointer: fine) {
+  .chip:hover { border-color: var(--line-2); background: oklch(1 0 0 / 0.035); }
+}
+.chip-h {
+  display: flex; align-items: center; gap: 10px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-3);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+.chip-h svg { color: var(--teal); }
+.chip-v { font-size: 17px; color: var(--ink); letter-spacing: -0.01em; line-height: 1.25; }
+
+/* ------------------------------------------------------------------
+   Agent terminal widget
+------------------------------------------------------------------ */
+.terminal-wrap {
+  position: relative;
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--line-2);
+  background:
+    radial-gradient(80rem 30rem at 20% -10%, oklch(0.62 0.22 296 / 0.18), transparent 60%),
+    radial-gradient(60rem 30rem at 100% 0%, oklch(0.78 0.18 358 / 0.12), transparent 60%),
+    linear-gradient(180deg, oklch(0.135 0.018 287 / 0.85), oklch(0.11 0.014 287 / 0.95));
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  overflow: hidden;
+  box-shadow: 0 60px 120px -40px oklch(0 0 0 / 0.7);
+}
+.terminal-wrap::before {
+  content: "";
+  position: absolute; inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(150deg, oklch(1 0 0 / 0.22), oklch(1 0 0 / 0) 40%, oklch(1 0 0 / 0) 70%, oklch(1 0 0 / 0.14));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+          mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+          mask-composite: exclude;
+  pointer-events: none;
+}
+.term-head {
+  display: flex; align-items: center; gap: 12px;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--line);
+}
+.term-dots { display: inline-flex; gap: 7px; }
+.term-dots i {
+  width: 11px; height: 11px; border-radius: 50%;
+  background: oklch(1 0 0 / 0.18);
+  display: inline-block;
+}
+.term-dots i:nth-child(1) { background: oklch(0.70 0.18 28); }
+.term-dots i:nth-child(2) { background: oklch(0.84 0.16 78); }
+.term-dots i:nth-child(3) { background: oklch(0.78 0.16 148); }
+.term-title {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ink-3);
+  letter-spacing: 0.04em;
+  margin-left: 6px;
+}
+.term-tabs { margin-left: auto; display: inline-flex; gap: 6px; }
+.term-tab {
+  font-family: var(--font-mono); font-size: 11px;
+  padding: 5px 10px;
+  color: var(--ink-3);
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: oklch(1 0 0 / 0.02);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.term-tab.active { color: var(--ink); border-color: var(--line-2); background: oklch(1 0 0 / 0.05); }
+
+.term-body {
+  display: grid;
+  grid-template-columns: 1fr;
+  min-height: 460px;
+}
+@media (min-width: 880px) {
+  .term-body { grid-template-columns: 1.35fr 1fr; }
+}
+
+.term-stream {
+  padding: 22px 22px 28px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--ink-2);
+  border-right: 1px solid var(--line);
+  overflow: hidden;
+  position: relative;
+}
+.term-stream .line { white-space: pre-wrap; }
+.term-stream .ts { color: var(--ink-5); margin-right: 12px; }
+.term-stream .key { color: var(--teal); }
+.term-stream .role { color: var(--pink); }
+.term-stream .ok { color: var(--live); }
+.term-stream .wait { color: var(--amber); }
+.term-stream .tool { color: oklch(0.86 0.16 200); }
+.term-stream .muted { color: var(--ink-4); }
+.term-stream .cursor {
+  display: inline-block;
+  width: 8px; height: 1.05em;
+  background: var(--ink);
+  vertical-align: -0.18em;
+  margin-left: 2px;
+  animation: caret 1.05s steps(1) infinite;
+}
+@keyframes caret { 50% { opacity: 0; } }
+
+.term-side {
+  padding: 22px;
+  display: grid;
+  grid-auto-rows: min-content;
+  gap: 14px;
+  background:
+    radial-gradient(40rem 24rem at 100% 0%, oklch(0.78 0.18 358 / 0.07), transparent 60%),
+    transparent;
+}
+.side-card {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 14px 16px;
+  background: oklch(1 0 0 / 0.022);
+}
+.side-card .h {
+  display: flex; align-items: center; justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  color: var(--ink-4);
+  letter-spacing: 0.06em;
+  margin-bottom: 8px;
+}
+.side-card .v {
+  font-size: 16px;
+  color: var(--ink);
+  letter-spacing: -0.015em;
+  line-height: 1.35;
+}
+.side-card .row { display: flex; align-items: center; justify-content: space-between; padding: 4px 0; font-size: 13px; color: var(--ink-2); }
+.side-card .row + .row { border-top: 1px dashed var(--line); }
+.side-card .row .k { color: var(--ink-4); font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase; }
+.side-card .row .v { font-size: 13px; }
+
+.minigraph { width: 100%; height: 40px; margin-top: 6px; }
+.subagent {
+  display: flex; align-items: center; gap: 10px;
+  padding: 6px 0;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+.subagent + .subagent { border-top: 1px dashed var(--line); }
+.subagent .id { font-family: var(--font-mono); font-size: 11px; color: var(--ink-4); width: 64px; }
+.subagent .bar {
+  flex: 1;
+  height: 4px;
+  border-radius: 999px;
+  background: oklch(1 0 0 / 0.06);
+  overflow: hidden;
+  position: relative;
+}
+.subagent .bar i {
+  position: absolute; inset: 0;
+  background: linear-gradient(90deg, var(--teal), var(--purple));
+  border-radius: inherit;
+  transform-origin: left center;
+  animation: agentRun 4s linear infinite;
+}
+.subagent:nth-child(2) .bar i { animation-delay: 0.4s; }
+.subagent:nth-child(3) .bar i { animation-delay: 1.0s; }
+.subagent:nth-child(4) .bar i { animation-delay: 1.6s; }
+@keyframes agentRun {
+  0%   { transform: scaleX(0.05); }
+  60%  { transform: scaleX(0.9); }
+  100% { transform: scaleX(1); }
+}
+
+/* ------------------------------------------------------------------
+   Logos strip
+------------------------------------------------------------------ */
+.logos {
+  margin-top: 64px;
+  padding-top: 26px;
+  border-top: 1px solid var(--line);
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 24px 32px;
+  align-items: center;
+  color: var(--ink-4);
+}
+@media (min-width: 720px) { .logos { grid-template-columns: repeat(3, 1fr); } }
+@media (min-width: 1080px) { .logos { grid-template-columns: 180px repeat(5, 1fr); } }
+.logos .label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-4);
+}
+.logos svg { height: 22px; width: auto; opacity: 0.78; transition: opacity 220ms var(--ease-out); }
+@media (hover: hover) and (pointer: fine) {
+  .logos svg:hover { opacity: 1; }
+}
+
+/* ------------------------------------------------------------------
+   Closing CTA
+------------------------------------------------------------------ */
+.closer {
+  text-align: left;
+  padding-block: clamp(140px, 22vh, 240px);
+  position: relative;
+}
+.closer h2 {
+  font-size: clamp(40px, 7.2vw, 104px);
+  font-weight: 500;
+  letter-spacing: -0.045em;
+  line-height: 0.96;
+  margin: 0;
+  max-width: 18ch;
+}
+.closer h2 em {
+  font-style: italic;
+  font-weight: 800;
+  background: linear-gradient(110deg, oklch(0.66 0.22 296), oklch(0.78 0.18 358));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 0 28px oklch(0.66 0.22 296 / 0.22));
+}
+.closer p {
+  margin-top: 22px;
+  color: var(--ink-3);
+  font-size: clamp(16px, 1.4vw, 19px);
+  max-width: 52ch;
+  line-height: 1.55;
+}
+
+/* ------------------------------------------------------------------
+   Footer
+------------------------------------------------------------------ */
+footer {
+  border-top: 1px solid var(--line);
+  padding-block: 42px 64px;
+  color: var(--ink-3);
+  font-size: 14px;
+}
+.foot {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 36px;
+}
+@media (min-width: 720px) {
+  .foot { grid-template-columns: 1.4fr 1fr 1fr 1fr; }
+}
+.foot h4 {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-4);
+  margin: 0 0 14px;
+  font-weight: 500;
+}
+.foot ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+.foot a { color: var(--ink-2); transition: color 160ms var(--ease-out); }
+@media (hover: hover) and (pointer: fine) {
+  .foot a:hover { color: var(--ink); }
+}
+.foot-brand { display: flex; align-items: center; gap: 10px; font-weight: 600; letter-spacing: -0.02em; }
+.foot-note {
+  margin-top: 22px;
+  color: var(--ink-4);
+  font-size: 13px;
+  line-height: 1.55;
+  max-width: 36ch;
+}
+.foot-bottom {
+  margin-top: 46px;
+  padding-top: 22px;
+  border-top: 1px solid var(--line);
+  display: flex; justify-content: space-between; align-items: center;
+  flex-wrap: wrap; gap: 14px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-4);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* ------------------------------------------------------------------
+   Entry animations
+------------------------------------------------------------------ */
+.fade {
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 420ms var(--ease-out), transform 420ms var(--ease-out);
+  will-change: opacity, transform;
+}
+.fade.in { opacity: 1; transform: none; }
+.fade.d1 { transition-delay: 50ms; }
+.fade.d2 { transition-delay: 100ms; }
+.fade.d3 { transition-delay: 150ms; }
+.fade.d4 { transition-delay: 200ms; }
+.fade.d5 { transition-delay: 250ms; }
+.fade.d6 { transition-delay: 300ms; }
+.fade.d7 { transition-delay: 350ms; }
+
+@media (prefers-reduced-motion: reduce) {
+  .fade, .fade.d1, .fade.d2, .fade.d3, .fade.d4, .fade.d5, .fade.d6, .fade.d7 {
+    opacity: 1; transform: none; transition: none;
+  }
+  .eyebrow .dot::before,
+  .tag-dot,
+  .bar-fill,
+  .subagent .bar i,
+  .term-stream .cursor { animation: none; }
+}
+</style>
+</head>
+
+<body>
+<div class="backdrop" aria-hidden="true"></div>
+
+<!-- =========================================================
+     NAV
+     ========================================================= -->
+<div class="nav-shell">
+  <nav class="nav" aria-label="Primary">
+    <a class="brand" href="#" aria-label="AuraCompute home">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+        <defs>
+          <radialGradient id="bm" cx=".5" cy=".5" r=".5">
+            <stop offset="0"   stop-color="#ffb1de"/>
+            <stop offset=".55" stop-color="#8d5cff"/>
+            <stop offset="1"   stop-color="#23e6c5"/>
+          </radialGradient>
+        </defs>
+        <circle cx="16" cy="16" r="14" fill="url(#bm)"/>
+        <circle cx="16" cy="16" r="5.6" fill="#0d0d11"/>
+        <circle cx="16" cy="16" r="2.2" fill="#fff"/>
+      </svg>
+      <span>AuraCompute</span>
+    </a>
+
+    <div class="nav-links" role="list">
+      <a href="#platform">Platform</a>
+      <a href="#mesh">Mesh</a>
+      <a href="#agents">Agents</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#docs">Docs</a>
+    </div>
+
+    <div class="nav-spacer"></div>
+    <a class="nav-signin" href="#signin">Sign in</a>
+    <a class="nav-cta" href="#start">
+      Start free
+      <span class="nub" aria-hidden="true">
+        <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.2 6h5.6M6 3.4 8.8 6 6 8.6"/></svg>
+      </span>
+    </a>
+  </nav>
+</div>
+
+<!-- =========================================================
+     HERO
+     ========================================================= -->
+<header class="hero wrap">
+  <div class="eyebrow fade" aria-live="polite">
+    <span class="dot" aria-hidden="true"></span>
+    <span>Mesh online</span>
+    <span style="color:var(--ink-4); margin-inline: 4px;">·</span>
+    <span><span id="regions-tick">46</span> of 51 regions live</span>
+    <span style="color:var(--ink-4); margin-inline: 4px;">·</span>
+    <span><span id="agenthours-tick">12.41</span> B agent‑hours this week</span>
+  </div>
+
+  <h1 class="headline fade d1">
+    <span class="light">Compute,</span>
+    <span class="accent">unsupervised.</span>
+  </h1>
+
+  <p class="subhead fade d2">
+    AuraCompute is the runtime for autonomous AI agents. Spin one up, walk away,
+    and come back to a fleet. <strong>46 regions live</strong>, sub‑15 ms scheduling,
+    last unplanned page was 14 weeks ago.
+  </p>
+
+  <div class="cta-row fade d3">
+    <a class="btn btn-primary" href="#start">
+      <span>Start building free</span>
+      <span class="nub" aria-hidden="true">
+        <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.6 7h6.8M7 3.6 10.4 7 7 10.4"/></svg>
+      </span>
+    </a>
+    <a class="btn btn-ghost" href="#book">
+      Book a walkthrough
+      <span class="kbd">⌘ K</span>
+    </a>
+  </div>
+
+  <div class="mesh-line fade d4" aria-label="Live platform metrics">
+    <div class="pair"><span class="v" id="m-uptime">99.9974<span style="font-size:.5em;color:var(--ink-3);">%</span></span><span class="l">Mesh uptime, 90 day</span></div>
+    <div class="pair"><span class="v" id="m-latency">11<span style="font-size:.5em;color:var(--ink-3);"> ms</span></span><span class="l">Scheduling p50</span></div>
+    <div class="pair"><span class="v" id="m-runs">8.42<span style="font-size:.5em;color:var(--ink-3);"> M</span></span><span class="l">Agent runs / hour</span></div>
+    <div class="pair"><span class="v" id="m-orgs">3,180</span><span class="l">Teams shipping today</span></div>
+  </div>
+
+  <!-- subtle "trusted by" -->
+  <div class="logos fade d5" aria-label="Used by teams at">
+    <span class="label">Used by teams at</span>
+    <!-- crisp vector wordmarks, abstract, not real brands -->
+    <svg viewBox="0 0 120 22" aria-label="Northwind"><text x="0" y="16" font-family="Bricolage Grotesque, sans-serif" font-weight="600" font-size="17" letter-spacing="-0.6" fill="currentColor">Northwind</text></svg>
+    <svg viewBox="0 0 110 22" aria-label="Lattice IO"><g fill="currentColor"><rect x="0" y="6" width="3" height="14"/><rect x="6" y="2" width="3" height="18"/><rect x="12" y="6" width="3" height="14"/><text x="22" y="16" font-family="Bricolage Grotesque, sans-serif" font-weight="500" font-size="15" letter-spacing="-0.3">Lattice·IO</text></g></svg>
+    <svg viewBox="0 0 110 22" aria-label="Halcyon Labs"><g fill="currentColor"><circle cx="9" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="9" cy="11" r="2.5"/><text x="22" y="16" font-family="Bricolage Grotesque, sans-serif" font-weight="500" font-size="15" letter-spacing="-0.3">Halcyon</text></g></svg>
+    <svg viewBox="0 0 130 22" aria-label="Foundry Mesh"><g fill="currentColor"><path d="M2 18 L10 4 L18 18 Z" fill="none" stroke="currentColor" stroke-width="1.4"/><text x="24" y="16" font-family="Bricolage Grotesque, sans-serif" font-weight="500" font-size="15" letter-spacing="-0.3">Foundry/Mesh</text></g></svg>
+    <svg viewBox="0 0 110 22" aria-label="Cinder"><g fill="currentColor"><path d="M5 4 L13 11 L5 18" fill="none" stroke="currentColor" stroke-width="1.4"/><text x="20" y="16" font-family="Bricolage Grotesque, sans-serif" font-weight="600" font-size="16" letter-spacing="-0.5">cinder</text></g></svg>
+    <svg viewBox="0 0 130 22" aria-label="Owl Systems"><g fill="currentColor"><circle cx="7" cy="11" r="3"/><circle cx="15" cy="11" r="3"/><text x="26" y="16" font-family="Bricolage Grotesque, sans-serif" font-weight="500" font-size="15" letter-spacing="-0.3">Owl Systems</text></g></svg>
+  </div>
+</header>
+
+<!-- =========================================================
+     PLATFORM / BENTO
+     ========================================================= -->
+<section class="section wrap" id="platform">
+  <div class="section-head">
+    <div class="fade">
+      <div class="kicker">Platform</div>
+      <h2>Built for agents that <em>don't stop</em> when you log off.</h2>
+    </div>
+    <p class="note fade d1">
+      Hardware‑isolated runtimes, sub‑15 ms scheduling, and a global mesh that
+      routes work to the nearest healthy region. Designed to be left running.
+    </p>
+  </div>
+
+  <div class="bento">
+
+    <!-- Uptime -->
+    <article class="card c-uptime fade">
+      <div class="card-head">
+        <span class="card-kicker">Surface uptime</span>
+        <span class="card-tag"><span class="tag-dot static"></span> 90 day rolling</span>
+      </div>
+      <div class="metric">
+        99.9974<span class="unit">% mesh</span>
+      </div>
+      <p class="metric-sub">
+        N+2 regional redundancy with hot failover. Every job checkpointed to
+        cross‑region storage before it dispatches.
+      </p>
+      <div class="metric-mini">
+        <div><b>04 m 11 s</b><br>Unplanned downtime, 90 d</div>
+        <div><b>0</b><br>Customer data loss events</div>
+        <div><b>46 / 51</b><br>Regions live now</div>
+      </div>
+    </article>
+
+    <!-- Latency -->
+    <article class="card c-latency fade d1">
+      <div class="card-head">
+        <span class="card-kicker">Scheduling latency, p50</span>
+        <span class="card-tag" style="color:oklch(.86 .16 200);"><span class="tag-dot" style="background:oklch(.86 .16 200); box-shadow:0 0 0 3px oklch(.86 .16 200 / .18), 0 0 10px oklch(.86 .16 200 / .55);"></span> Streaming</span>
+      </div>
+      <div class="metric">
+        <span id="lat-num">11.2</span><span class="unit">ms</span>
+      </div>
+      <div class="spark-wrap">
+        <svg class="spark" viewBox="0 0 320 96" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="sparkStroke" x1="0" x2="1" y1="0" y2="0">
+              <stop offset="0"   stop-color="#a78bff"/>
+              <stop offset="1"   stop-color="#ff8ad1"/>
+            </linearGradient>
+            <linearGradient id="sparkFill" x1="0" x2="0" y1="0" y2="1">
+              <stop offset="0"   stop-color="#a78bff" stop-opacity=".32"/>
+              <stop offset="1"   stop-color="#a78bff" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <path id="spark-fill"   d="" fill="url(#sparkFill)" />
+          <path id="spark-stroke" d="" fill="none" stroke="url(#sparkStroke)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle id="spark-glow" cx="0" cy="0" r="10" fill="#ff8ad1" opacity=".22"/>
+          <circle id="spark-ring" cx="0" cy="0" r="5.2" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="0.8"/>
+          <circle id="spark-head" cx="0" cy="0" r="2.6" fill="#fff"/>
+        </svg>
+        <div class="spark-axis">
+          <span>now − 60s</span>
+          <span>now</span>
+        </div>
+      </div>
+    </article>
+
+    <!-- Regions / network cluster -->
+    <article class="card c-regions fade d2">
+      <div class="card-head">
+        <span class="card-kicker">Global footprint</span>
+        <span class="card-tag">46 of 51 live</span>
+      </div>
+      <div class="metric">46<span class="unit">regions</span></div>
+      <p class="metric-sub" style="margin-top:6px;">
+        Five continents and three sovereign clouds, stitched into a single mesh.
+        Agents follow the user, not the other way around.
+      </p>
+      <div class="cluster-wrap" aria-hidden="true">
+        <svg class="cluster-svg" viewBox="0 0 360 320" preserveAspectRatio="xMidYMid meet">
+          <defs>
+            <radialGradient id="coreGlow" cx=".5" cy=".5" r=".5">
+              <stop offset="0"  stop-color="#ff8ad1" stop-opacity=".55"/>
+              <stop offset=".6" stop-color="#8d5cff" stop-opacity=".18"/>
+              <stop offset="1"  stop-color="#8d5cff" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="edge" x1="0" x2="1">
+              <stop offset="0"   stop-color="#23e6c5" stop-opacity=".0"/>
+              <stop offset=".5"  stop-color="#23e6c5" stop-opacity=".55"/>
+              <stop offset="1"   stop-color="#a78bff" stop-opacity=".0"/>
+            </linearGradient>
+          </defs>
+
+          <!-- soft horizon -->
+          <circle cx="180" cy="160" r="120" fill="none" stroke="rgba(255,255,255,.05)" />
+          <circle cx="180" cy="160" r="78"  fill="none" stroke="rgba(255,255,255,.05)" />
+          <ellipse cx="180" cy="160" rx="148" ry="46" fill="none" stroke="rgba(255,255,255,.05)" />
+
+          <!-- core glow -->
+          <circle cx="180" cy="160" r="90" fill="url(#coreGlow)" />
+
+          <!-- connecting lines (named so JS can pulse a couple) -->
+          <g stroke="url(#edge)" stroke-width=".9" fill="none" opacity=".85">
+            <line x1="180" y1="160" x2="62"  y2="86"/>
+            <line x1="180" y1="160" x2="294" y2="74"/>
+            <line x1="180" y1="160" x2="318" y2="186"/>
+            <line x1="180" y1="160" x2="44"  y2="198"/>
+            <line x1="180" y1="160" x2="118" y2="244"/>
+            <line x1="180" y1="160" x2="232" y2="260"/>
+            <line x1="62"  y1="86"  x2="118" y2="50"/>
+            <line x1="294" y1="74"  x2="248" y2="44"/>
+            <line x1="118" y1="244" x2="232" y2="260"/>
+            <line x1="44"  y1="198" x2="118" y2="244"/>
+            <line x1="318" y1="186" x2="294" y2="74"/>
+            <line x1="232" y1="260" x2="318" y2="186"/>
+          </g>
+
+          <!-- nodes -->
+          <g fill="#fff">
+            <circle cx="180" cy="160" r="4.4"/>
+            <circle cx="62"  cy="86"  r="2.2" opacity=".85"/>
+            <circle cx="294" cy="74"  r="2.6" opacity=".9"/>
+            <circle cx="318" cy="186" r="2.0" opacity=".75"/>
+            <circle cx="44"  cy="198" r="2.4" opacity=".85"/>
+            <circle cx="118" cy="244" r="2.2" opacity=".8"/>
+            <circle cx="232" cy="260" r="2.6" opacity=".9"/>
+            <circle cx="118" cy="50"  r="1.8" opacity=".7"/>
+            <circle cx="248" cy="44"  r="1.8" opacity=".7"/>
+            <circle cx="20"  cy="130" r="1.6" opacity=".6"/>
+            <circle cx="340" cy="120" r="1.6" opacity=".6"/>
+            <circle cx="80"  cy="280" r="1.6" opacity=".6"/>
+            <circle cx="280" cy="290" r="1.6" opacity=".6"/>
+            <circle cx="200" cy="40"  r="1.6" opacity=".6"/>
+            <circle cx="160" cy="290" r="1.6" opacity=".6"/>
+          </g>
+
+          <!-- accent pulsing nodes -->
+          <g class="cluster-pulse">
+            <circle cx="62"  cy="86"  r="3.6" fill="#23e6c5"/>
+            <circle cx="232" cy="260" r="3.6" fill="#ff8ad1"/>
+            <circle cx="294" cy="74"  r="3.0" fill="#a78bff"/>
+          </g>
+        </svg>
+      </div>
+    </article>
+
+    <!-- Throughput -->
+    <article class="card c-throughput fade d3">
+      <div class="card-head">
+        <span class="card-kicker">Throughput, last 24 h</span>
+        <span class="card-tag"><span class="tag-dot static"></span> 24 H window</span>
+      </div>
+      <div class="metric">8.42<span class="unit">M agent runs / hr</span></div>
+      <p class="metric-sub">
+        Burst to 22 M / hour without provisioning. The mesh pulls idle capacity
+        from adjacent regions. You're billed for the seconds you used, nothing else.
+      </p>
+      <div class="bar-track" aria-hidden="true"><div class="bar-fill"></div></div>
+      <div class="legend">
+        <span><i class="sw" style="background:linear-gradient(90deg,var(--teal),var(--purple));"></i>Provisioned capacity</span>
+        <span><i class="sw" style="background:linear-gradient(90deg,var(--purple),var(--pink));"></i>Burst capacity</span>
+      </div>
+    </article>
+
+    <!-- Orchestra -->
+    <article class="card c-orchestra fade d4" id="agents">
+      <div class="card-head">
+        <span class="card-kicker">Multi‑agent orchestration</span>
+        <span class="card-tag">Live tree</span>
+      </div>
+      <div class="metric">2,184<span class="unit">concurrent</span></div>
+      <p class="metric-sub" style="margin-top:8px;">
+        Agents spawn agents. Shared memory, scoped tools, deterministic replay,
+        and a control plane that knows who called whom.
+      </p>
+      <div class="stack">
+        <div class="task"><span class="id">ag_4q</span><span class="lbl">Reconcile invoice ledger</span><span class="state run">Running</span></div>
+        <div class="task"><span class="id">ag_lr5</span><span class="lbl">Draft migration PR, react-router 6</span><span class="state wait">Awaiting</span></div>
+        <div class="task"><span class="id">ag_22n</span><span class="lbl">Refresh customer embeddings</span><span class="state ok">Settled</span></div>
+      </div>
+    </article>
+
+    <!-- Aegis (wide) -->
+    <article class="card c-aegis fade d5" id="mesh">
+      <div class="aegis-text">
+        <div class="card-kicker">Aegis · Isolation &amp; security</div>
+        <h3>Every agent runs in its own kernel. Every secret leaves no trace.</h3>
+        <p>
+          Hardware‑isolated microVMs, capability‑scoped tools, end‑to‑end signed
+          audit. Agents can touch what you grant and nothing else, and your
+          security team gets sub‑second SIEM streaming on every action.
+        </p>
+      </div>
+      <div class="aegis-grid">
+        <div class="chip">
+          <div class="chip-h"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2" y="3" width="10" height="8" rx="2"/><path d="M2 6h10"/></svg> SOC 2 · ISO 27001 · HIPAA</div>
+          <div class="chip-v">Type II, audited annually. BAAs on request.</div>
+        </div>
+        <div class="chip">
+          <div class="chip-h"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M7 1.5 2 4v3.2c0 3 2.2 5.2 5 5.8 2.8-.6 5-2.8 5-5.8V4Z"/></svg> microVM isolation</div>
+          <div class="chip-v">Firecracker‑class boundaries between every run.</div>
+        </div>
+        <div class="chip">
+          <div class="chip-h"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 7 6 11 12 3"/></svg> Scoped tool grants</div>
+          <div class="chip-v">Capabilities expire. Agents can't outlive their scope.</div>
+        </div>
+        <div class="chip">
+          <div class="chip-h"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 11V6l5-3 5 3v5"/><path d="M5 11V8h4v3"/></svg> Residency by region</div>
+          <div class="chip-v">EU, US, IN, SG, AE sovereign clouds. Pin and audit.</div>
+        </div>
+      </div>
+    </article>
+
+  </div>
+</section>
+
+<!-- =========================================================
+     INTERACTIVE TERMINAL
+     ========================================================= -->
+<section class="section wrap" id="agent">
+  <div class="section-head">
+    <div class="fade">
+      <div class="kicker">Watch an agent spin up</div>
+      <h2>From <em>prompt</em> to running fleet, in 1.4 seconds.</h2>
+    </div>
+    <p class="note fade d1">
+      A real trace. The agent below plans, fans out two sub‑agents, calls tools,
+      writes a pull request, and asks a human only when it has to.
+    </p>
+  </div>
+
+  <div class="terminal-wrap fade d2" aria-label="Live agent trace">
+    <div class="term-head">
+      <span class="term-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span class="term-title">aura · ag_8x4kQz · us-east-1b · isolated</span>
+      <div class="term-tabs">
+        <span class="term-tab active">Trace</span>
+        <span class="term-tab">Plan</span>
+        <span class="term-tab">Telemetry</span>
+      </div>
+    </div>
+
+    <div class="term-body">
+      <div class="term-stream" id="stream" aria-live="polite">
+        <!-- typed in by JS -->
+      </div>
+
+      <aside class="term-side">
+        <div class="side-card">
+          <div class="h"><span>Agent</span><span style="color:var(--live);">● running</span></div>
+          <div class="v" style="line-height:1.35;">ag_8x4kQz</div>
+          <div class="row"><span class="k">Goal</span><span class="v" style="text-align:right;max-width:60%;">Audit deps,&nbsp;file PRs</span></div>
+          <div class="row"><span class="k">Region</span><span class="v">us-east-1b</span></div>
+          <div class="row"><span class="k">Runtime</span><span class="v">aura-rt 4.7</span></div>
+          <div class="row"><span class="k">Tools</span><span class="v">git, shell, http</span></div>
+        </div>
+
+        <div class="side-card">
+          <div class="h"><span>Cost</span><span id="cost-val" style="color:var(--ink-2);font-family:var(--font-sans);font-size:13px;">$ 0.0418</span></div>
+          <svg class="minigraph" id="mini" viewBox="0 0 200 40" preserveAspectRatio="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="mg" x1="0" x2="0" y1="0" y2="1">
+                <stop offset="0"  stop-color="#23e6c5" stop-opacity=".5"/>
+                <stop offset="1"  stop-color="#23e6c5" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <path id="mini-fill"   d="" fill="url(#mg)"/>
+            <path id="mini-stroke" d="" fill="none" stroke="#23e6c5" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+
+        <div class="side-card">
+          <div class="h"><span>Sub‑agents</span><span id="sub-count">3 / 3</span></div>
+          <div class="subagent"><span class="id">ag_lr5</span><span class="bar"><i></i></span></div>
+          <div class="subagent"><span class="id">ag_22n</span><span class="bar"><i></i></span></div>
+          <div class="subagent"><span class="id">ag_91p</span><span class="bar"><i></i></span></div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     CLOSING CTA
+     ========================================================= -->
+<section class="closer wrap" id="start">
+  <h2 class="fade">
+    Stop babysitting<br>
+    your agents. <em>Ship&nbsp;the&nbsp;fleet.</em>
+  </h2>
+  <p class="fade d1">
+    Pull our SDK, point it at a goal, walk away. We keep the lights on, retry the
+    flaky calls, write the audit trail your security team actually wants to read.
+  </p>
+  <div class="cta-row fade d2">
+    <a class="btn btn-primary" href="#go">
+      <span>Start free, 50 agent‑hours</span>
+      <span class="nub" aria-hidden="true">
+        <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.6 7h6.8M7 3.6 10.4 7 7 10.4"/></svg>
+      </span>
+    </a>
+    <a class="btn btn-ghost" href="#docs">Read the docs <span class="kbd">↗</span></a>
+  </div>
+</section>
+
+<!-- =========================================================
+     FOOTER
+     ========================================================= -->
+<footer>
+  <div class="wrap foot">
+    <div>
+      <div class="foot-brand">
+        <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+          <circle cx="16" cy="16" r="14" fill="url(#bm)"/>
+          <circle cx="16" cy="16" r="5.6" fill="#0d0d11"/>
+          <circle cx="16" cy="16" r="2.2" fill="#fff"/>
+        </svg>
+        AuraCompute
+      </div>
+      <p class="foot-note">
+        The runtime for autonomous AI. Built in Brooklyn, run from 47 regions,
+        operated 24 / 7 by humans who answer their pages.
+      </p>
+    </div>
+    <div>
+      <h4>Platform</h4>
+      <ul>
+        <li><a href="#">Mesh runtime</a></li>
+        <li><a href="#">Orchestra</a></li>
+        <li><a href="#">Aegis security</a></li>
+        <li><a href="#">Telemetry</a></li>
+        <li><a href="#">Pricing</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Developers</h4>
+      <ul>
+        <li><a href="#">Docs</a></li>
+        <li><a href="#">SDKs · TS, Python, Go</a></li>
+        <li><a href="#">Status</a></li>
+        <li><a href="#">Changelog</a></li>
+        <li><a href="#">Open‑source</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Company</h4>
+      <ul>
+        <li><a href="#">Customers</a></li>
+        <li><a href="#">Security &amp; trust</a></li>
+        <li><a href="#">Careers, 12 open</a></li>
+        <li><a href="#">Press</a></li>
+        <li><a href="#">Contact</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="wrap foot-bottom">
+    <span>© 2026 AuraCompute, Inc.</span>
+    <span>Mesh build 4.7.2 · last deploy 2 h ago</span>
+  </div>
+</footer>
+
+<script>
+/* ------------------------------------------------------------------
+   Page-load reveal
+------------------------------------------------------------------ */
+(() => {
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      if (e.isIntersecting) {
+        e.target.classList.add('in');
+        io.unobserve(e.target);
+      }
+    }
+  }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
+  document.querySelectorAll('.fade').forEach(el => io.observe(el));
+  // ensure top-of-fold reveals even if IO hasn't fired by paint
+  requestAnimationFrame(() => {
+    document.querySelectorAll('.hero .fade').forEach(el => el.classList.add('in'));
+  });
+})();
+
+/* ------------------------------------------------------------------
+   Live "mesh" counters
+------------------------------------------------------------------ */
+(() => {
+  const fmt = n => n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const regionsEl = document.getElementById('regions-tick');
+  const agentHrEl = document.getElementById('agenthours-tick');
+  const runsEl    = document.getElementById('m-runs');
+  const orgsEl    = document.getElementById('m-orgs');
+
+  let agentHours = 12.41;
+  let runs       = 8.42;
+  let orgs       = 3180;
+
+  setInterval(() => {
+    agentHours += 0.01 + Math.random() * 0.02;
+    runs       += (Math.random() - 0.5) * 0.04;
+    if (Math.random() < 0.18) orgs += 1;
+
+    agentHrEl.textContent = fmt(agentHours);
+    if (runsEl) runsEl.innerHTML = fmt(runs) + '<span style="font-size:.5em;color:var(--ink-3);"> M</span>';
+    if (orgsEl) orgsEl.textContent = orgs.toLocaleString('en-US');
+  }, 1400);
+})();
+
+/* ------------------------------------------------------------------
+   Sparkline (latency)
+------------------------------------------------------------------ */
+(() => {
+  const stroke = document.getElementById('spark-stroke');
+  const fill   = document.getElementById('spark-fill');
+  const head   = document.getElementById('spark-head');
+  const glow   = document.getElementById('spark-glow');
+  const ring   = document.getElementById('spark-ring');
+  const num    = document.getElementById('lat-num');
+  if (!stroke) return;
+
+  const W = 320, H = 96, N = 40;
+  const pad = 4;
+  // seed series around 11 ms with realistic jitter and the occasional bump
+  const series = [];
+  for (let i = 0; i < N; i++) series.push(10 + Math.random() * 3 + Math.sin(i / 4) * 0.6);
+
+  function smoothPath(pts) {
+    // Catmull-Rom-ish to bezier for soft curves
+    if (pts.length < 2) return '';
+    let d = `M ${pts[0].x.toFixed(2)} ${pts[0].y.toFixed(2)}`;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const p0 = pts[i - 1] || pts[i];
+      const p1 = pts[i];
+      const p2 = pts[i + 1];
+      const p3 = pts[i + 2] || p2;
+      const c1x = p1.x + (p2.x - p0.x) / 6;
+      const c1y = p1.y + (p2.y - p0.y) / 6;
+      const c2x = p2.x - (p3.x - p1.x) / 6;
+      const c2y = p2.y - (p3.y - p1.y) / 6;
+      d += ` C ${c1x.toFixed(2)} ${c1y.toFixed(2)}, ${c2x.toFixed(2)} ${c2y.toFixed(2)}, ${p2.x.toFixed(2)} ${p2.y.toFixed(2)}`;
+    }
+    return d;
+  }
+
+  function render() {
+    const min = 8.5, max = 16;
+    const pts = series.map((v, i) => {
+      const x = pad + ((W - pad * 2) * i) / (series.length - 1);
+      const y = H - pad - ((v - min) / (max - min)) * (H - pad * 2);
+      return { x, y, v };
+    });
+    const dStroke = smoothPath(pts);
+    const last = pts[pts.length - 1];
+    const dFill = dStroke + ` L ${last.x.toFixed(2)} ${H} L ${pts[0].x.toFixed(2)} ${H} Z`;
+    stroke.setAttribute('d', dStroke);
+    fill  .setAttribute('d', dFill);
+    head.setAttribute('cx', last.x.toFixed(2));
+    head.setAttribute('cy', last.y.toFixed(2));
+    glow.setAttribute('cx', last.x.toFixed(2));
+    glow.setAttribute('cy', last.y.toFixed(2));
+    if (ring) {
+      ring.setAttribute('cx', last.x.toFixed(2));
+      ring.setAttribute('cy', last.y.toFixed(2));
+    }
+    num.textContent = last.v.toFixed(1);
+  }
+
+  render();
+  setInterval(() => {
+    series.shift();
+    const drift = (Math.random() - 0.5) * 1.2;
+    const base  = series[series.length - 1] + drift;
+    const next  = Math.max(8.7, Math.min(15.2, base + (Math.random() < 0.07 ? 1.6 : 0)));
+    series.push(next);
+    render();
+  }, 800);
+})();
+
+/* ------------------------------------------------------------------
+   Cost minigraph (terminal side)
+------------------------------------------------------------------ */
+(() => {
+  const stroke = document.getElementById('mini-stroke');
+  const fill   = document.getElementById('mini-fill');
+  const cost   = document.getElementById('cost-val');
+  if (!stroke) return;
+
+  const W = 200, H = 40, N = 30;
+  let v = 0.0418;
+  const series = Array.from({ length: N }, (_, i) => 0.001 + i * 0.0014 + Math.random() * 0.0008);
+
+  function path() {
+    const min = Math.min(...series), max = Math.max(...series);
+    const span = (max - min) || 1;
+    const pts = series.map((s, i) => ({
+      x: (W * i) / (series.length - 1),
+      y: H - 3 - ((s - min) / span) * (H - 6)
+    }));
+    let d = `M ${pts[0].x} ${pts[0].y}`;
+    for (let i = 1; i < pts.length; i++) {
+      const p = pts[i - 1], q = pts[i];
+      const mx = (p.x + q.x) / 2;
+      d += ` Q ${p.x} ${p.y}, ${mx} ${(p.y + q.y) / 2} T ${q.x} ${q.y}`;
+    }
+    stroke.setAttribute('d', d);
+    fill.setAttribute('d', d + ` L ${pts.at(-1).x} ${H} L ${pts[0].x} ${H} Z`);
+  }
+
+  path();
+  setInterval(() => {
+    series.shift();
+    const next = series[series.length - 1] + 0.0008 + Math.random() * 0.0012;
+    series.push(next);
+    v += 0.0008 + Math.random() * 0.0012;
+    cost.textContent = '$ ' + v.toFixed(4);
+    path();
+  }, 1200);
+})();
+
+/* ------------------------------------------------------------------
+   Agent terminal: realistic typed trace, loops
+------------------------------------------------------------------ */
+(() => {
+  const out = document.getElementById('stream');
+  if (!out) return;
+
+  const ts = (s) => {
+    const h = String(14 + Math.floor(s / 60)).padStart(2, '0');
+    const m = String(2 + (Math.floor(s % 60))).padStart(2, '0');
+    const sec = String(11 + (s % 47)).padStart(2, '0');
+    return `${h}:${m}:${sec}`;
+  };
+
+  // Each step: {type: 'type'|'pause'|'newline'|'clear', text?, delay?}
+  const script = [
+    { type: 'type', text: '<span class="muted">$</span> <span class="key">aura</span> agent.run --goal <span class="role">"audit deps, file PRs for 4 deprecations"</span>\n', cps: 220 },
+    { type: 'pause', delay: 320 },
+    { type: 'type', text: `<span class="ts">${ts(0)}</span><span class="key">agent.id  </span>ag_8x4kQz\n`, cps: 320 },
+    { type: 'type', text: `<span class="ts">${ts(0)}</span><span class="key">runtime   </span>isolated · region us-east-1b · aura-rt 4.7\n`, cps: 320 },
+    { type: 'pause', delay: 280 },
+    { type: 'type', text: `<span class="ts">${ts(1)}</span><span class="role">reasoning </span>Drafting plan…\n`, cps: 90 },
+    { type: 'type', text: `           · clone repo, build dep graph for 28 packages\n`, cps: 240 },
+    { type: 'type', text: `           · identify deprecated APIs (react-router@5, node-fetch@2, …)\n`, cps: 240 },
+    { type: 'type', text: `           · draft migration PRs scoped per package\n`, cps: 240 },
+    { type: 'type', text: `           · request human review on breaking changes\n`, cps: 240 },
+    { type: 'pause', delay: 360 },
+    { type: 'type', text: `<span class="ts">${ts(3)}</span><span class="tool">tool      </span>git.clone repo://acme/billing-service\n`, cps: 280 },
+    { type: 'type', text: `<span class="ts">${ts(3)}</span><span class="tool">tool      </span>shell.run 'pnpm install --frozen-lockfile'\n`, cps: 280 },
+    { type: 'pause', delay: 420 },
+    { type: 'type', text: `<span class="ts">${ts(7)}</span><span class="key">mesh      </span>delegating <span class="role">2 sub-agents</span> · ag_lr5, ag_22n\n`, cps: 200 },
+    { type: 'type', text: `<span class="ts">${ts(8)}</span><span class="muted">           ag_lr5 → react-router@5 → 6 codemod</span>\n`, cps: 240 },
+    { type: 'type', text: `<span class="ts">${ts(8)}</span><span class="muted">           ag_22n → node-fetch@2 → undici migration</span>\n`, cps: 240 },
+    { type: 'pause', delay: 480 },
+    { type: 'type', text: `<span class="ts">${ts(12)}</span><span class="ok">ok        </span>tests green · 1,284 / 1,284 · 12.4 s\n`, cps: 240 },
+    { type: 'type', text: `<span class="ts">${ts(14)}</span><span class="ok">ok        </span>3 PRs drafted, signed, pushed\n`, cps: 240 },
+    { type: 'type', text: `<span class="ts">${ts(15)}</span><span class="wait">wait      </span>awaiting maintainer review on <span class="role">acme/billing-service#4118</span>\n`, cps: 220 },
+    { type: 'pause', delay: 600 },
+    { type: 'type', text: `<span class="ts">${ts(16)}</span><span class="ok">done      </span>elapsed 1.43 s · cost $ 0.0418\n`, cps: 240 },
+    { type: 'pause', delay: 2200 },
+    { type: 'clear' },
+  ];
+
+  // Build a token list from the script so we type tag-by-tag and don't corrupt HTML
+  function parseTokens(html) {
+    // split by HTML tags but keep them as atomic tokens
+    const tokens = [];
+    let i = 0;
+    while (i < html.length) {
+      if (html[i] === '<') {
+        const end = html.indexOf('>', i);
+        if (end === -1) { tokens.push(html.slice(i)); break; }
+        tokens.push(html.slice(i, end + 1)); // tag
+        i = end + 1;
+      } else {
+        tokens.push(html[i]);
+        i++;
+      }
+    }
+    return tokens;
+  }
+
+  const cursor = '<span class="cursor" aria-hidden="true"></span>';
+  let buffer = '';
+
+  function render() {
+    out.innerHTML = buffer + cursor;
+    // autoscroll
+    out.scrollTop = out.scrollHeight;
+  }
+
+  function typeStep(step) {
+    return new Promise((resolve) => {
+      const tokens = parseTokens(step.text);
+      const cps = step.cps || 220;
+      const ms  = 1000 / cps;
+      let idx = 0;
+      function next() {
+        if (idx >= tokens.length) return resolve();
+        // tags go in immediately; characters take time
+        const t = tokens[idx++];
+        buffer += t;
+        render();
+        const delay = t.startsWith('<') ? 0 : ms + Math.random() * ms * 0.6;
+        setTimeout(next, delay);
+      }
+      next();
+    });
+  }
+
+  function pause(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+  async function run() {
+    while (true) {
+      for (const step of script) {
+        if (step.type === 'type')  await typeStep(step);
+        if (step.type === 'pause') await pause(step.delay);
+        if (step.type === 'clear') {
+          // soft clear: fade old content
+          out.style.transition = 'opacity 380ms ease';
+          out.style.opacity = '0';
+          await pause(420);
+          buffer = '';
+          render();
+          out.style.opacity = '1';
+        }
+      }
+    }
+  }
+
+  // Only run typing when section is visible (saves CPU on long pages)
+  const startWhenVisible = new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      if (e.isIntersecting) {
+        run();
+        startWhenVisible.disconnect();
+      }
+    }
+  }, { threshold: 0.2 });
+  startWhenVisible.observe(out);
+})();
+
+/* ------------------------------------------------------------------
+   Cluster: light pulse on a couple of edges (subtle)
+------------------------------------------------------------------ */
+(() => {
+  const pulse = document.querySelectorAll('.cluster-pulse circle');
+  let i = 0;
+  setInterval(() => {
+    pulse.forEach(p => p.removeAttribute('data-on'));
+    const el = pulse[i % pulse.length];
+    if (!el) return;
+    el.animate(
+      [
+        { transform: 'scale(1)',   opacity: 0.9 },
+        { transform: 'scale(2.4)', opacity: 0.0 }
+      ],
+      { duration: 1400, easing: 'linear' }
+    );
+    // a clone for ring effect (simple)
+    i++;
+  }, 1100);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1742 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>Mocka Studio — Loud Beans. Louder Nights.</title>
+<meta name="description" content="Specialty coffee bar & vinyl studio in Roma Norte, CDMX. Static espresso, Side B matcha, weekend DJ sets. Open 'til 2am, every damn day." />
+<meta name="theme-color" content="#1a1410" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;500;700;900&family=Archivo+Black&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+<link rel="icon" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23c8f54a'/><text x='50%25' y='58%25' font-family='Arial Black' font-size='20' font-weight='900' text-anchor='middle' fill='%231a1410'>M</text></svg>" />
+<style>
+/* ============================================================
+   TOKENS
+   ============================================================ */
+:root {
+  --bg:        oklch(0.14 0.018 50);
+  --bg-1:      oklch(0.18 0.020 50);
+  --bg-2:      oklch(0.22 0.022 50);
+  --bg-deep:   oklch(0.10 0.014 45);
+  --ink:       oklch(0.96 0.012 85);
+  --ink-2:     oklch(0.78 0.018 70);
+  --ink-3:     oklch(0.55 0.020 60);
+  --line:      oklch(0.30 0.022 55);
+  --line-2:    oklch(0.42 0.024 55);
+
+  --acid:      oklch(0.88 0.24 130);
+  --acid-2:    oklch(0.78 0.22 132);
+  --acid-deep: oklch(0.56 0.18 130);
+  --tangerine: oklch(0.78 0.17 52);
+  --hot:       oklch(0.68 0.24 25);
+  --paper:     oklch(0.94 0.020 82);
+
+  --font-display: "Anton", "Archivo Black", system-ui, sans-serif;
+  --font-heavy:   "Archivo Black", system-ui, sans-serif;
+  --font-body:    "Archivo", system-ui, sans-serif;
+  --font-mono:    "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  --ease-out:    cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-snap:   cubic-bezier(0.2, 0, 0, 1);
+  --ease-back:   cubic-bezier(0.34, 1.4, 0.64, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+
+  --pad-x: clamp(1.25rem, 4vw, 4rem);
+  --rule:  2px;
+  --rule-h: 3px;
+}
+
+/* ============================================================
+   RESET / BASE
+   ============================================================ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+body {
+  font-family: var(--font-body);
+  background: var(--bg);
+  color: var(--ink);
+  font-weight: 500;
+  line-height: 1.5;
+  font-feature-settings: "ss01", "cv11", "ss03";
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: clip;
+  min-height: 100dvh;
+}
+img, svg { display: block; max-width: 100%; }
+button, a { color: inherit; font: inherit; }
+button { background: none; border: none; cursor: pointer; }
+a { text-decoration: none; }
+::selection { background: var(--acid); color: var(--bg-deep); }
+
+/* Grain — fixed, pointer-events:none, GPU-friendly */
+.grain {
+  position: fixed; inset: 0;
+  pointer-events: none;
+  z-index: 80;
+  opacity: 0.06;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.9 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+}
+
+/* ============================================================
+   CUSTOM CURSOR (hover/pointer-fine only)
+   ============================================================ */
+.cursor-dot, .cursor-ring {
+  position: fixed; top: 0; left: 0;
+  pointer-events: none;
+  z-index: 200;
+  will-change: transform;
+  display: none;
+}
+.cursor-dot {
+  width: 6px; height: 6px;
+  background: var(--acid);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  mix-blend-mode: difference;
+}
+.cursor-ring {
+  width: 36px; height: 36px;
+  border: 1.5px solid var(--acid);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  transition: width 220ms var(--ease-out), height 220ms var(--ease-out),
+              border-color 220ms var(--ease-out), background 220ms var(--ease-out);
+}
+.cursor-ring.is-hot {
+  width: 64px; height: 64px;
+  background: color-mix(in oklch, var(--acid) 18%, transparent);
+  border-color: var(--acid);
+}
+.cursor-ring.is-press { width: 24px; height: 24px; }
+@media (hover: hover) and (pointer: fine) {
+  .cursor-dot, .cursor-ring { display: block; }
+  html { cursor: none; }
+  a, button, [data-cursor] { cursor: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cursor-dot, .cursor-ring { display: none !important; }
+  html { cursor: auto; }
+}
+
+/* ============================================================
+   LAYOUT PRIMITIVES
+   ============================================================ */
+.wrap { width: 100%; padding-inline: var(--pad-x); }
+.rule { display: block; width: 100%; height: var(--rule); background: var(--ink); }
+.rule--thick { height: var(--rule-h); }
+.rule--acid { background: var(--acid); }
+.rule--ink { background: var(--ink); }
+
+/* ============================================================
+   NAV — sticky, brutalist bar
+   ============================================================ */
+.nav {
+  position: sticky; top: 0; z-index: 60;
+  background: var(--bg-deep);
+  border-bottom: var(--rule) solid var(--ink);
+  isolation: isolate;
+}
+.nav__inner {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: clamp(1rem, 3vw, 2.5rem);
+  padding: 0.95rem var(--pad-x);
+}
+.brand {
+  display: inline-flex; align-items: center; gap: 0.55rem;
+  font-family: var(--font-heavy);
+  font-size: clamp(1.05rem, 1.3vw + 0.6rem, 1.4rem);
+  letter-spacing: -0.04em;
+  text-transform: uppercase;
+  line-height: 1;
+}
+.brand__mark {
+  width: 28px; height: 28px;
+  background: var(--acid);
+  display: grid; place-items: center;
+  font-family: var(--font-heavy);
+  color: var(--bg-deep);
+  font-size: 18px;
+  border-radius: 6px;
+  transform: rotate(-6deg);
+  transition: transform 260ms var(--ease-back);
+}
+.brand:hover .brand__mark { transform: rotate(6deg) scale(1.08); }
+.brand__sup { font-family: var(--font-mono); font-size: 0.55em; vertical-align: super; color: var(--acid); }
+
+.nav__links {
+  display: flex; gap: clamp(1rem, 2.5vw, 2rem);
+  justify-self: center;
+  font-family: var(--font-heavy);
+  font-size: 0.78rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+.nav__link {
+  position: relative;
+  padding: 0.55rem 0.55rem;
+  transition: color 200ms var(--ease-out), background-size 320ms var(--ease-out);
+  background-image: linear-gradient(var(--acid), var(--acid));
+  background-repeat: no-repeat;
+  background-position: left center;
+  background-size: 0% 78%;
+  border-radius: 4px;
+}
+.nav__link:hover { color: var(--bg-deep); background-size: 100% 78%; }
+.nav__link:focus-visible { outline: 2px solid var(--acid); outline-offset: 3px; }
+
+.nav__cta {
+  position: relative;
+  display: inline-flex; align-items: center; gap: 0.7rem;
+  background: var(--acid);
+  color: var(--bg-deep);
+  font-family: var(--font-heavy);
+  font-size: 0.82rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 0.85rem 1.05rem 0.85rem 1.3rem;
+  border-radius: 999px;
+  transition: transform 200ms var(--ease-out), box-shadow 220ms var(--ease-out), background 200ms var(--ease-out);
+  box-shadow: 0 2px 0 0 var(--bg-deep);
+}
+.nav__cta:hover { transform: translateY(-2px); box-shadow: 0 5px 0 0 var(--bg-deep); background: var(--acid-2); }
+.nav__cta:active { transform: translateY(0) scale(0.97); box-shadow: 0 1px 0 0 var(--bg-deep); }
+.nav__cta__pip {
+  width: 26px; height: 26px;
+  background: var(--bg-deep); color: var(--acid);
+  border-radius: 50%;
+  display: grid; place-items: center;
+  transition: transform 220ms var(--ease-out);
+}
+.nav__cta:hover .nav__cta__pip { transform: translate(2px, -2px) rotate(45deg); }
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Mobile nav */
+.nav__menu-btn { display: none; }
+@media (max-width: 880px) {
+  .nav__inner { grid-template-columns: auto 1fr auto; }
+  .nav__links { display: none; }
+  .nav__cta { padding: 0.7rem 0.9rem 0.7rem 1.1rem; font-size: 0.7rem; }
+  .nav__cta__pip { width: 22px; height: 22px; }
+}
+
+/* ============================================================
+   HERO
+   ============================================================ */
+.hero {
+  position: relative;
+  padding-top: clamp(2rem, 5vw, 4rem);
+  padding-bottom: clamp(3rem, 6vw, 6rem);
+  overflow: clip;
+  background:
+    radial-gradient(ellipse 60% 50% at 50% 35%, color-mix(in oklch, var(--acid) 5%, transparent), transparent 70%),
+    var(--bg);
+}
+.hero__topline {
+  display: flex; justify-content: space-between; align-items: center;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  color: var(--ink-2);
+  text-transform: uppercase;
+  border-bottom: 1px solid var(--line);
+  padding: 0.7rem var(--pad-x);
+  gap: 1rem;
+}
+.hero__topline .dot {
+  display: inline-block; width: 8px; height: 8px; border-radius: 50%;
+  background: var(--acid); margin-right: 0.5rem;
+  box-shadow: 0 0 0 0 var(--acid);
+  animation: pulse 1.8s var(--ease-out) infinite;
+}
+@keyframes pulse {
+  0% { box-shadow: 0 0 0 0 color-mix(in oklch, var(--acid) 60%, transparent); }
+  70% { box-shadow: 0 0 0 10px transparent; }
+  100% { box-shadow: 0 0 0 0 transparent; }
+}
+
+.hero__inner {
+  position: relative;
+  padding: clamp(1.5rem, 4vw, 3rem) var(--pad-x) 0;
+  min-height: 78dvh;
+}
+
+.hero__headline {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(4.5rem, 17vw, 18rem);
+  line-height: 0.84;
+  letter-spacing: -0.025em;
+  text-transform: uppercase;
+  color: var(--ink);
+  position: relative;
+  z-index: 2;
+}
+.hero__headline .line {
+  display: block;
+  overflow: visible;
+}
+.hero__headline .line--right { text-align: right; }
+.hero__headline .word { display: inline-block; }
+.hero__headline .accent { color: var(--acid); position: relative; }
+.hero__headline .strike {
+  position: relative;
+}
+.hero__headline .strike::after {
+  content: ""; position: absolute; left: -2%; right: -2%; top: 52%;
+  height: clamp(8px, 1vw, 16px);
+  background: var(--tangerine);
+  transform: rotate(-2deg);
+  z-index: -1;
+}
+.hero__headline .italicized {
+  font-style: italic;
+  font-family: "Archivo Black";
+  font-size: 0.6em;
+  letter-spacing: -0.04em;
+  vertical-align: 0.18em;
+}
+
+.hero__sub {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 1.5rem;
+  align-items: end;
+  margin-top: clamp(1rem, 3vw, 2rem);
+  position: relative; z-index: 3;
+}
+.hero__lede {
+  max-width: 36ch;
+  font-size: clamp(0.95rem, 1vw + 0.5rem, 1.15rem);
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+.hero__lede strong { color: var(--ink); font-weight: 700; }
+
+.hero__meta {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+  text-align: right;
+  line-height: 1.6;
+}
+.hero__meta b { color: var(--acid); font-weight: 700; }
+
+@keyframes float {
+  0%, 100% { transform: translateY(0) rotate(-3deg); }
+  50%      { transform: translateY(-14px) rotate(3deg); }
+}
+
+/* Floating sticker badges */
+.sticker {
+  position: absolute;
+  display: inline-flex; align-items: center; gap: 0.4rem;
+  font-family: var(--font-heavy);
+  font-size: clamp(0.7rem, 0.9vw + 0.4rem, 0.95rem);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 0.6rem 0.95rem;
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--bg-deep);
+  box-shadow: 0 6px 0 0 var(--bg-deep);
+  white-space: nowrap;
+  user-select: none;
+  z-index: 4;
+}
+.sticker--acid  { background: var(--acid); }
+.sticker--hot   { background: var(--hot); color: var(--paper); }
+.sticker--tan   { background: var(--tangerine); }
+.sticker--ink   { background: var(--ink); color: var(--bg-deep); }
+.sticker__star { width: 14px; height: 14px; display: inline-block; }
+
+.hero__sticker-1 { top: 18%; left: 6%;  transform: rotate(-8deg); animation: bob 5.5s var(--ease-out) infinite; }
+.hero__sticker-2 { top: 30%; right: 7%; transform: rotate(7deg);  animation: bob 6.2s var(--ease-out) infinite reverse; }
+.hero__sticker-3 { bottom: 32%; left: 12%; transform: rotate(5deg); animation: bob 7s var(--ease-out) infinite; }
+.hero__sticker-4 { bottom: 22%; right: 10%; transform: rotate(-6deg); animation: bob 5.8s var(--ease-out) infinite reverse; }
+@keyframes bob {
+  0%, 100% { translate: 0 0; }
+  50%      { translate: 0 -8px; }
+}
+
+@media (max-width: 880px) {
+  .hero__sticker-1, .hero__sticker-2, .hero__sticker-3, .hero__sticker-4 { position: relative; top: auto; left: auto; right: auto; bottom: auto; margin: 0.4rem; display: inline-flex; }
+  .hero__sub { grid-template-columns: 1fr; }
+  .hero__meta { text-align: left; }
+  .hero__inner { min-height: auto; }
+  .hero__stickers-mobile { display: flex; flex-wrap: wrap; justify-content: center; margin-top: 1rem; }
+}
+.hero__stickers-mobile { display: none; }
+
+/* ============================================================
+   MARQUEE
+   ============================================================ */
+.marquee {
+  position: relative;
+  background: var(--acid);
+  color: var(--bg-deep);
+  border-top: var(--rule) solid var(--bg-deep);
+  border-bottom: var(--rule) solid var(--bg-deep);
+  overflow: hidden;
+  padding: 0.95rem 0;
+}
+.marquee__track {
+  display: flex; gap: 2.5rem;
+  width: max-content;
+  animation: scroll-left 36s linear infinite;
+  font-family: var(--font-display);
+  font-size: clamp(1.6rem, 3.2vw, 3.2rem);
+  text-transform: uppercase;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  line-height: 1;
+}
+.marquee__track > span {
+  display: inline-flex; align-items: center; gap: 2.5rem;
+}
+.marquee__star {
+  display: inline-block; width: clamp(20px, 2vw, 32px); height: clamp(20px, 2vw, 32px);
+  background: var(--bg-deep);
+  clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+}
+.marquee--reverse { background: var(--tangerine); }
+.marquee--reverse .marquee__track { animation-name: scroll-right; }
+.marquee--ink { background: var(--bg-deep); color: var(--acid); border-color: var(--acid); }
+.marquee--ink .marquee__star { background: var(--acid); }
+
+@keyframes scroll-left  { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@keyframes scroll-right { from { transform: translateX(-50%); } to { transform: translateX(0); } }
+
+/* ============================================================
+   SECTION CHROME
+   ============================================================ */
+.section { position: relative; padding: clamp(4rem, 8vw, 8rem) 0; }
+.section__head {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: end;
+  gap: 1.5rem;
+  padding: 0 var(--pad-x);
+  margin-bottom: clamp(2.5rem, 5vw, 4rem);
+}
+.section__kicker {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.22em;
+  color: var(--acid);
+  text-transform: uppercase;
+  display: inline-flex; align-items: center; gap: 0.6rem;
+}
+.section__kicker::before {
+  content: ""; width: 26px; height: 1.5px; background: var(--acid);
+}
+.section__title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(3rem, 9vw, 9rem);
+  line-height: 0.86;
+  letter-spacing: -0.025em;
+  text-transform: uppercase;
+}
+.section__title .accent { color: var(--acid); }
+.section__title .outline {
+  color: transparent;
+  -webkit-text-stroke: 2px var(--ink);
+}
+.section__aside {
+  max-width: 32ch;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: var(--ink-2);
+  text-align: right;
+}
+.section__aside b { color: var(--ink); font-weight: 700; }
+@media (max-width: 820px) {
+  .section__head { grid-template-columns: 1fr; }
+  .section__aside { text-align: left; }
+}
+
+/* ============================================================
+   MENU GRID — organic, asymmetric cards
+   ============================================================ */
+.menu-grid {
+  padding: 0 var(--pad-x);
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: clamp(0.9rem, 1.4vw, 1.4rem);
+}
+.card {
+  position: relative;
+  background: var(--bg-1);
+  border: 2px solid var(--ink);
+  padding: clamp(1.25rem, 2vw, 2rem);
+  display: flex; flex-direction: column; justify-content: space-between;
+  min-height: 320px;
+  transition: transform 320ms var(--ease-back), box-shadow 320ms var(--ease-out), background 280ms var(--ease-out);
+  overflow: hidden;
+  isolation: isolate;
+}
+.card:hover {
+  transform: translate(-4px, -6px);
+  box-shadow: 8px 12px 0 0 var(--ink);
+  z-index: 3;
+}
+.card:active { transform: translate(-2px, -3px) scale(0.99); }
+
+.card--acid { background: var(--acid); color: var(--bg-deep); }
+.card--acid .card__price, .card--acid .card__name { color: var(--bg-deep); }
+.card--acid .card__notes li { border-color: color-mix(in oklch, var(--bg-deep) 35%, transparent); color: var(--bg-deep); }
+
+.card--tan { background: var(--tangerine); color: var(--bg-deep); }
+.card--tan .card__price, .card--tan .card__name { color: var(--bg-deep); }
+.card--tan .card__notes li { border-color: color-mix(in oklch, var(--bg-deep) 35%, transparent); color: var(--bg-deep); }
+
+.card--paper { background: var(--paper); color: var(--bg-deep); }
+.card--paper .card__price, .card--paper .card__name { color: var(--bg-deep); }
+.card--paper .card__notes li { border-color: color-mix(in oklch, var(--bg-deep) 35%, transparent); color: var(--bg-deep); }
+
+.card--hot { background: var(--hot); color: var(--paper); }
+
+/* Card spans */
+.card--xl  { grid-column: span 7; min-height: 460px; }
+.card--lg  { grid-column: span 5; min-height: 460px; }
+.card--md  { grid-column: span 4; }
+.card--sm  { grid-column: span 4; }
+
+@media (max-width: 1020px) {
+  .menu-grid { grid-template-columns: repeat(6, 1fr); }
+  .card--xl { grid-column: span 6; }
+  .card--lg { grid-column: span 6; }
+  .card--md { grid-column: span 3; }
+  .card--sm { grid-column: span 3; }
+}
+@media (max-width: 640px) {
+  .menu-grid { grid-template-columns: 1fr; }
+  .card { grid-column: span 1 !important; min-height: 300px; }
+}
+
+.card__head {
+  display: flex; justify-content: space-between; align-items: flex-start;
+  gap: 1rem;
+  margin-bottom: 0.9rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+.card--acid .card__head, .card--tan .card__head, .card--paper .card__head { color: color-mix(in oklch, var(--bg-deep) 70%, transparent); }
+.card--hot .card__head { color: color-mix(in oklch, var(--paper) 75%, transparent); }
+
+.card__num {
+  font-family: var(--font-heavy);
+  font-size: 0.75rem;
+  border: 1.5px solid currentColor;
+  border-radius: 99px;
+  padding: 0.25rem 0.55rem;
+}
+
+.card__name {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(2rem, 4vw, 3.4rem);
+  line-height: 0.88;
+  letter-spacing: -0.025em;
+  text-transform: uppercase;
+  color: var(--ink);
+  margin-bottom: 0.6rem;
+}
+.card__byline {
+  font-size: 0.9rem;
+  line-height: 1.45;
+  color: var(--ink-2);
+  max-width: 28ch;
+  margin-bottom: 1.2rem;
+}
+.card--acid .card__byline, .card--tan .card__byline, .card--paper .card__byline { color: color-mix(in oklch, var(--bg-deep) 70%, transparent); }
+.card--hot .card__byline { color: color-mix(in oklch, var(--paper) 78%, transparent); }
+
+.card__notes {
+  list-style: none;
+  display: grid; gap: 0.35rem;
+  margin: 0.4rem 0 0.9rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 260ms var(--ease-out), transform 260ms var(--ease-out);
+  pointer-events: none;
+}
+.card__notes li {
+  padding: 0.4rem 0;
+  border-bottom: 1px solid var(--line);
+  display: flex; justify-content: space-between; gap: 1rem;
+}
+.card:hover .card__notes,
+.card:focus-within .card__notes {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+.card__notes li .pct {
+  color: var(--acid); font-weight: 700;
+}
+.card--acid .card__notes li .pct,
+.card--tan .card__notes li .pct,
+.card--paper .card__notes li .pct { color: var(--bg-deep); text-decoration: underline; }
+
+.card__foot {
+  display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem;
+  margin-top: auto;
+}
+.card__price {
+  font-family: var(--font-display);
+  font-size: clamp(1.8rem, 3vw, 2.8rem);
+  letter-spacing: -0.02em;
+  line-height: 1;
+  color: var(--ink);
+}
+.card__price sup { font-family: var(--font-mono); font-size: 0.4em; vertical-align: 0.9em; letter-spacing: 0.04em; opacity: 0.75; }
+.card__cta {
+  display: inline-flex; align-items: center; gap: 0.6rem;
+  font-family: var(--font-heavy);
+  font-size: 0.74rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  padding: 0.65rem 0.9rem;
+  background: var(--ink);
+  color: var(--bg-deep);
+  border-radius: 999px;
+  transition: transform 200ms var(--ease-out), background 200ms var(--ease-out);
+}
+.card__cta:hover { transform: translateX(2px); background: var(--acid); }
+.card__cta:active { transform: scale(0.97); }
+.card--acid .card__cta, .card--tan .card__cta, .card--paper .card__cta { background: var(--bg-deep); color: var(--ink); }
+.card--acid .card__cta:hover, .card--tan .card__cta:hover, .card--paper .card__cta:hover { background: var(--ink); color: var(--bg-deep); }
+
+/* Card sticker badge */
+.card__sticker {
+  position: absolute;
+  top: -10px; right: -10px;
+  width: 84px; height: 84px;
+  background: var(--hot); color: var(--paper);
+  font-family: var(--font-heavy);
+  font-size: 0.65rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  display: grid; place-items: center;
+  text-align: center;
+  border-radius: 50%;
+  transform: rotate(14deg);
+  animation: gentle-spin 14s linear infinite;
+  z-index: 4;
+  line-height: 1.1;
+  padding: 0.6rem;
+}
+@keyframes gentle-spin { to { transform: rotate(374deg); } }
+.card__sticker--green { background: var(--acid); color: var(--bg-deep); }
+.card__sticker--ink   { background: var(--ink); color: var(--bg-deep); }
+
+/* Card visual — for the cold brew XL card */
+.card__visual {
+  position: absolute; right: -8%; bottom: -10%;
+  width: 60%; max-width: 320px;
+  opacity: 0.85;
+  z-index: 0;
+  transition: transform 600ms var(--ease-out);
+  pointer-events: none;
+}
+.card:hover .card__visual { transform: translate(-12px, -12px) rotate(-4deg) scale(1.04); }
+.card__visual svg { width: 100%; height: auto; }
+
+/* ============================================================
+   NOW PLAYING + COUNTDOWN
+   ============================================================ */
+.np {
+  position: relative;
+  background: var(--bg-deep);
+  border-top: var(--rule) solid var(--ink);
+  border-bottom: var(--rule) solid var(--ink);
+  overflow: hidden;
+}
+.np::before {
+  content: ""; position: absolute; inset: 0;
+  background:
+    radial-gradient(circle at 25% 50%, color-mix(in oklch, var(--acid) 12%, transparent), transparent 60%),
+    radial-gradient(circle at 80% 60%, color-mix(in oklch, var(--tangerine) 10%, transparent), transparent 55%);
+  pointer-events: none;
+}
+.np__inner {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(3rem, 10vw, 9rem);
+  align-items: center;
+  padding: clamp(4rem, 8vw, 7rem) var(--pad-x);
+  max-width: 1440px;
+  margin: 0 auto;
+}
+@media (max-width: 880px) {
+  .np__inner { grid-template-columns: 1fr; gap: 3rem; }
+}
+
+/* Vinyl */
+.vinyl {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  width: 100%;
+  max-width: 460px;
+  margin: 0 auto;
+  display: grid; place-items: center;
+}
+.vinyl__disc {
+  width: 100%; height: 100%;
+  animation: vinyl-spin 6s linear infinite;
+  will-change: transform;
+}
+.vinyl__disc svg { width: 100%; height: 100%; }
+@keyframes vinyl-spin { to { transform: rotate(360deg); } }
+
+.vinyl__arm {
+  position: absolute;
+  top: 4%; right: 4%;
+  width: 38%;
+  transform-origin: top right;
+  transform: rotate(-26deg);
+  transition: transform 600ms var(--ease-out);
+  z-index: 2;
+}
+.vinyl:hover .vinyl__arm { transform: rotate(-14deg); }
+.vinyl__arm svg { width: 100%; height: auto; filter: drop-shadow(0 8px 12px rgba(0,0,0,0.4)); }
+
+/* Track meta */
+.np__live {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.22em;
+  text-transform: uppercase; color: var(--acid);
+  margin-bottom: 1rem;
+}
+.np__live .dot {
+  width: 8px; height: 8px; background: var(--hot); border-radius: 50%;
+  box-shadow: 0 0 0 0 var(--hot); animation: pulse 1.6s var(--ease-out) infinite;
+}
+
+.np__track {
+  font-family: var(--font-display);
+  font-size: clamp(2.4rem, 5.2vw, 4.6rem);
+  line-height: 0.9;
+  letter-spacing: -0.025em;
+  text-transform: uppercase;
+}
+.np__artist {
+  margin-top: 0.6rem;
+  font-family: var(--font-heavy);
+  font-size: clamp(0.95rem, 1.3vw, 1.2rem);
+  letter-spacing: 0.04em;
+  color: var(--ink-2);
+}
+.np__artist .by { color: var(--ink-3); font-family: var(--font-mono); font-size: 0.7em; letter-spacing: 0.18em; text-transform: uppercase; margin-right: 0.5rem; }
+
+.np__bars {
+  display: inline-flex; align-items: end; gap: 3px; height: 28px;
+  margin: 1.2rem 0 0;
+}
+.np__bars span {
+  display: block; width: 4px; background: var(--acid);
+  animation: eq 1.1s var(--ease-out) infinite;
+}
+.np__bars span:nth-child(1) { height: 60%; animation-delay: -0.2s; }
+.np__bars span:nth-child(2) { height: 90%; animation-delay: -0.5s; }
+.np__bars span:nth-child(3) { height: 40%; animation-delay: -0.7s; }
+.np__bars span:nth-child(4) { height: 75%; animation-delay: -1.0s; }
+.np__bars span:nth-child(5) { height: 55%; animation-delay: -0.3s; }
+@keyframes eq {
+  0%,100% { transform: scaleY(0.4); }
+  50%     { transform: scaleY(1); }
+}
+
+.np__rule {
+  height: 1px; background: var(--line); margin: 1.5rem 0;
+}
+
+.np__next-label {
+  font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.22em;
+  text-transform: uppercase; color: var(--ink-3);
+  margin-bottom: 0.6rem;
+}
+.np__next-name {
+  font-family: var(--font-heavy);
+  font-size: clamp(1.1rem, 1.6vw, 1.5rem);
+  letter-spacing: -0.01em;
+  margin-bottom: 1rem;
+}
+.np__next-name b { color: var(--acid); }
+
+.countdown {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.6rem;
+  max-width: 480px;
+}
+.countdown__cell {
+  background: var(--bg-1);
+  border: 1.5px solid var(--line);
+  padding: 0.7rem 0.4rem 0.5rem;
+  text-align: center;
+}
+.countdown__num {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 4.5vw, 3.4rem);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.countdown__lbl {
+  font-family: var(--font-mono); font-size: 0.62rem; letter-spacing: 0.18em;
+  text-transform: uppercase; color: var(--ink-3);
+  margin-top: 0.4rem;
+}
+
+/* ============================================================
+   SESSIONS LIST
+   ============================================================ */
+.sessions {
+  padding: 0 var(--pad-x);
+}
+.session-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
+  gap: clamp(1rem, 3vw, 3rem);
+  align-items: baseline;
+  padding: 1.4rem 0;
+  border-top: 1px solid var(--line);
+  transition: background 280ms var(--ease-out), padding 280ms var(--ease-out), color 280ms var(--ease-out);
+  position: relative;
+}
+.session-row:last-child { border-bottom: 1px solid var(--line); }
+.session-row:hover {
+  background: var(--acid);
+  color: var(--bg-deep);
+  padding-left: clamp(1rem, 3vw, 2rem);
+  padding-right: clamp(1rem, 3vw, 2rem);
+}
+.session-row__date {
+  font-family: var(--font-mono); font-size: 0.78rem; letter-spacing: 0.18em;
+  text-transform: uppercase; min-width: 130px;
+  color: var(--ink-2);
+}
+.session-row:hover .session-row__date { color: var(--bg-deep); }
+.session-row__name {
+  font-family: var(--font-display);
+  font-size: clamp(1.6rem, 3.5vw, 2.6rem);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+}
+.session-row__dj {
+  font-family: var(--font-heavy);
+  font-size: 0.82rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.session-row__tag {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  padding: 0.4rem 0.7rem;
+  border: 1.5px solid currentColor;
+  border-radius: 99px;
+}
+
+@media (max-width: 820px) {
+  .session-row { grid-template-columns: 1fr 1fr; gap: 0.8rem 1rem; }
+  .session-row__name { grid-column: 1 / -1; }
+  .session-row__tag { justify-self: start; }
+}
+
+/* ============================================================
+   MANIFESTO + LOCATION
+   ============================================================ */
+.manifesto {
+  background: var(--paper);
+  color: var(--bg-deep);
+  border-top: var(--rule) solid var(--bg-deep);
+  border-bottom: var(--rule) solid var(--bg-deep);
+  padding: clamp(4rem, 8vw, 7rem) var(--pad-x);
+  position: relative;
+  overflow: hidden;
+}
+.manifesto__grid {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: clamp(2rem, 5vw, 5rem);
+  align-items: start;
+}
+@media (max-width: 880px) {
+  .manifesto__grid { grid-template-columns: 1fr; }
+}
+
+.manifesto__kicker {
+  font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--bg-deep);
+  margin-bottom: 1rem;
+  display: inline-flex; align-items: center; gap: 0.6rem;
+}
+.manifesto__kicker::before {
+  content: ""; width: 26px; height: 1.5px; background: var(--bg-deep);
+}
+.manifesto__text {
+  font-family: var(--font-heavy);
+  font-size: clamp(1.5rem, 2.6vw, 2.4rem);
+  line-height: 1.08;
+  letter-spacing: -0.015em;
+  max-width: 22ch;
+}
+.manifesto__text em {
+  font-style: normal;
+  background: var(--acid);
+  padding: 0 0.18em;
+  display: inline-block;
+  transform: rotate(-1deg);
+}
+.manifesto__text mark {
+  background: var(--tangerine);
+  color: var(--bg-deep);
+  padding: 0 0.15em;
+}
+
+.manifesto__body {
+  margin-top: 1.6rem;
+  font-size: 1rem;
+  line-height: 1.55;
+  max-width: 48ch;
+  color: color-mix(in oklch, var(--bg-deep) 80%, transparent);
+}
+
+/* Location card */
+.location {
+  background: var(--bg-deep);
+  color: var(--ink);
+  padding: clamp(1.5rem, 3vw, 2.5rem);
+  position: relative;
+  transform: rotate(1.2deg);
+  border: 3px solid var(--bg-deep);
+  box-shadow: 12px 12px 0 0 var(--acid);
+}
+.location__title {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 3.6vw, 3rem);
+  line-height: 0.9;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  margin-bottom: 1rem;
+}
+.location__title .accent { color: var(--acid); }
+.location__row {
+  display: grid;
+  grid-template-columns: 80px 1fr;
+  gap: 0.6rem;
+  padding: 0.7rem 0;
+  border-top: 1px solid var(--line);
+  align-items: center;
+}
+.location__row:first-of-type { border-top: 1px solid var(--line); }
+.location__label {
+  font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: 0.18em;
+  text-transform: uppercase; color: var(--ink-3);
+}
+.location__val {
+  font-family: var(--font-heavy);
+  font-size: 0.9rem;
+  letter-spacing: 0.02em;
+}
+.location__val.acid { color: var(--acid); }
+
+.location__sticker {
+  position: absolute;
+  top: -22px; left: -22px;
+  width: 90px; height: 90px;
+  background: var(--hot); color: var(--paper);
+  font-family: var(--font-heavy);
+  font-size: 0.65rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  display: grid; place-items: center;
+  text-align: center;
+  border-radius: 50%;
+  transform: rotate(-12deg);
+  line-height: 1.1;
+  padding: 0.6rem;
+}
+
+/* Manifesto background mega-word */
+.manifesto__bg {
+  position: absolute;
+  right: -3%; bottom: -22%;
+  font-family: var(--font-display);
+  font-size: clamp(12rem, 30vw, 28rem);
+  line-height: 0.8;
+  color: var(--bg-deep);
+  opacity: 0.06;
+  text-transform: uppercase;
+  letter-spacing: -0.04em;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* ============================================================
+   FOOTER
+   ============================================================ */
+.footer {
+  background: var(--bg-deep);
+  padding: clamp(3rem, 6vw, 5rem) var(--pad-x) 2rem;
+  border-top: var(--rule) solid var(--ink);
+}
+.footer__mega {
+  font-family: var(--font-display);
+  font-size: clamp(4rem, 18vw, 18rem);
+  line-height: 0.84;
+  letter-spacing: -0.035em;
+  text-transform: uppercase;
+  color: var(--ink);
+  margin-bottom: 2rem;
+  position: relative;
+}
+.footer__mega .accent { color: var(--acid); }
+.footer__mega .reg { font-family: var(--font-mono); font-size: 0.12em; vertical-align: 1.6em; letter-spacing: 0; color: var(--acid); }
+
+.footer__grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 2rem;
+  padding-top: 2rem;
+  border-top: 1.5px solid var(--line);
+}
+@media (max-width: 820px) { .footer__grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 480px) { .footer__grid { grid-template-columns: 1fr; } }
+
+.footer__col h4 {
+  font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: 0.22em;
+  text-transform: uppercase; color: var(--ink-3);
+  margin-bottom: 0.9rem;
+}
+.footer__col ul { list-style: none; display: grid; gap: 0.4rem; }
+.footer__col a {
+  font-family: var(--font-heavy); font-size: 0.95rem;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+  transition: color 180ms var(--ease-out);
+}
+.footer__col a:hover { color: var(--acid); }
+
+.footer__bot {
+  margin-top: 2.5rem;
+  padding-top: 1.5rem;
+  border-top: 1.5px solid var(--line);
+  display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1rem;
+  font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: 0.16em;
+  text-transform: uppercase; color: var(--ink-3);
+}
+
+/* ============================================================
+   SCROLL REVEAL
+   ============================================================ */
+.reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 700ms var(--ease-out), transform 700ms var(--ease-out);
+  will-change: transform, opacity;
+}
+.reveal.is-in {
+  opacity: 1;
+  transform: translateY(0);
+}
+.reveal[data-d="1"] { transition-delay: 60ms; }
+.reveal[data-d="2"] { transition-delay: 120ms; }
+.reveal[data-d="3"] { transition-delay: 180ms; }
+.reveal[data-d="4"] { transition-delay: 240ms; }
+.reveal[data-d="5"] { transition-delay: 300ms; }
+.reveal[data-d="6"] { transition-delay: 360ms; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+  .reveal { opacity: 1; transform: none; }
+}
+
+/* ============================================================
+   UTIL
+   ============================================================ */
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+</style>
+</head>
+<body data-cursor>
+
+<!-- =========== CUSTOM CURSOR =========== -->
+<div class="cursor-ring" aria-hidden="true"></div>
+<div class="cursor-dot" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+
+<!-- =========== NAV =========== -->
+<header class="nav" role="banner">
+  <nav class="nav__inner" aria-label="Primary">
+    <a href="#top" class="brand" data-cursor>
+      <span class="brand__mark" aria-hidden="true">M</span>
+      <span>Mocka&nbsp;Studio<span class="brand__sup">®</span></span>
+    </a>
+    <ul class="nav__links">
+      <li><a href="#menu" class="nav__link" data-cursor>Menu</a></li>
+      <li><a href="#sessions" class="nav__link" data-cursor>Vinyl Sessions</a></li>
+      <li><a href="#shop" class="nav__link" data-cursor>Merch</a></li>
+      <li><a href="#about" class="nav__link" data-cursor>Studio</a></li>
+    </ul>
+    <a href="#order" class="nav__cta" data-cursor data-magnetic>
+      <span>Order Online</span>
+      <span class="nav__cta__pip" aria-hidden="true">
+        <svg width="11" height="11" viewBox="0 0 16 16" fill="none"><path d="M3 13L13 3M13 3H5M13 3V11" stroke="currentColor" stroke-width="2.5" stroke-linecap="square"/></svg>
+      </span>
+    </a>
+  </nav>
+</header>
+
+<!-- =========== HERO =========== -->
+<section class="hero" id="top">
+  <div class="hero__topline">
+    <span><span class="dot"></span> Live · Pouring now · 14:22 CDMX</span>
+    <span>Roma Norte · Calle Colima 142</span>
+    <span class="hide-sm">Edition / Vol&nbsp;06</span>
+  </div>
+
+  <div class="hero__inner">
+    <h1 class="hero__headline reveal">
+      <span class="line">Loud&nbsp;<span class="strike">Beans</span>.</span>
+      <span class="line line--right"><span class="accent">Louder</span> Nights.</span>
+    </h1>
+
+    <!-- floating stickers (desktop) -->
+    <span class="sticker sticker--acid hero__sticker-1" data-cursor>★ Freshly Roasted Daily</span>
+    <span class="sticker sticker--hot  hero__sticker-2" data-cursor>Vinyl Vibes Only</span>
+    <span class="sticker sticker--tan  hero__sticker-3" data-cursor>Open 'til 02:00</span>
+    <span class="sticker sticker--ink  hero__sticker-4" data-cursor>Est. CDMX '21</span>
+
+    <!-- mobile fallback stickers -->
+    <div class="hero__stickers-mobile">
+      <span class="sticker sticker--acid">★ Freshly Roasted</span>
+      <span class="sticker sticker--hot">Vinyl Vibes Only</span>
+      <span class="sticker sticker--tan">Open 'til 02:00</span>
+      <span class="sticker sticker--ink">Est. CDMX '21</span>
+    </div>
+
+    <div class="hero__sub reveal" data-d="2">
+      <p class="hero__lede">
+        Coffee bar by day, vinyl studio by night. <strong>Six signature drinks, one analog soundsystem,</strong> and a back room where the playlist isn't on shuffle. Caffeine is the warm-up. The set starts at eight.
+      </p>
+      <p class="hero__meta">
+        Now pouring<br>
+        <b>STATIC ESPRESSO</b><br>
+        Double shot · 38ml<br>
+        — 92 / 100 Q-Grade
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- =========== MARQUEE =========== -->
+<div class="marquee" aria-hidden="true">
+  <div class="marquee__track">
+    <span>Freshly&nbsp;Roasted<span class="marquee__star"></span>Vinyl&nbsp;Only<span class="marquee__star"></span>Community&nbsp;First<span class="marquee__star"></span>Brewed&nbsp;Loud<span class="marquee__star"></span>Roma&nbsp;Norte<span class="marquee__star"></span>Side&nbsp;B&nbsp;Forever<span class="marquee__star"></span></span>
+    <span>Freshly&nbsp;Roasted<span class="marquee__star"></span>Vinyl&nbsp;Only<span class="marquee__star"></span>Community&nbsp;First<span class="marquee__star"></span>Brewed&nbsp;Loud<span class="marquee__star"></span>Roma&nbsp;Norte<span class="marquee__star"></span>Side&nbsp;B&nbsp;Forever<span class="marquee__star"></span></span>
+  </div>
+</div>
+
+<!-- =========== MENU =========== -->
+<section class="section" id="menu">
+  <div class="section__head">
+    <span class="section__kicker reveal">Side A · The Menu</span>
+    <h2 class="section__title reveal" data-d="1">
+      Six&nbsp;Drinks.<br>
+      <span class="outline">No&nbsp;Filter.</span> All&nbsp;<span class="accent">Gospel.</span>
+    </h2>
+    <p class="section__aside reveal" data-d="2">
+      Pulled, poured, and named after the records we won't stop playing. <b>Hover any card</b> for the build and the bean score.
+    </p>
+  </div>
+
+  <div class="menu-grid">
+
+    <!-- 01 Static Espresso -->
+    <article class="card card--xl card--acid reveal" data-d="1" data-cursor>
+      <div class="card__head">
+        <span>Espresso · Signature</span>
+        <span class="card__num">01 / 06</span>
+      </div>
+      <div>
+        <h3 class="card__name">Static<br>Espresso</h3>
+        <p class="card__byline">Double shot pulled tight at 38ml. Chocolate, dried cherry, a finish that hits like a needle drop. Our house pour.</p>
+      </div>
+      <ul class="card__notes">
+        <li><span>Origin · Chiapas, Aleida M.</span><span class="pct">92pt</span></li>
+        <li><span>Roast · Medium-dark</span><span class="pct">3wk</span></li>
+        <li><span>Acidity · Bright stone fruit</span><span class="pct">7/10</span></li>
+        <li><span>Body · Velvet, long finish</span><span class="pct">9/10</span></li>
+      </ul>
+      <div class="card__foot">
+        <div class="card__price">$68<sup>MX</sup></div>
+        <a href="#order" class="card__cta" data-cursor>Add to bag <svg width="11" height="11" viewBox="0 0 16 16" fill="none"><path d="M3 13L13 3M13 3H5M13 3V11" stroke="currentColor" stroke-width="2.5" stroke-linecap="square"/></svg></a>
+      </div>
+      <span class="card__sticker" aria-hidden="true">House<br>Pour<br>★</span>
+    </article>
+
+    <!-- 02 Side B Matcha -->
+    <article class="card card--lg card--paper reveal" data-d="2" data-cursor>
+      <div class="card__head">
+        <span>Matcha · Ceremonial</span>
+        <span class="card__num">02 / 06</span>
+      </div>
+      <div>
+        <h3 class="card__name">Side B<br>Matcha</h3>
+        <p class="card__byline">Uji-stone-milled, whisked thick over ice with house oat. The B-side everyone flips for.</p>
+      </div>
+      <ul class="card__notes">
+        <li><span>Grade · Ceremonial-A</span><span class="pct">★★★</span></li>
+        <li><span>Whisk · 80-stroke chasen</span><span class="pct">crema</span></li>
+        <li><span>Sweet · Cane, light</span><span class="pct">opt.</span></li>
+        <li><span>Cap · 16oz over rock-cube</span><span class="pct">cold</span></li>
+      </ul>
+      <div class="card__foot">
+        <div class="card__price">$92<sup>MX</sup></div>
+        <a href="#order" class="card__cta" data-cursor>Add to bag <svg width="11" height="11" viewBox="0 0 16 16" fill="none"><path d="M3 13L13 3M13 3H5M13 3V11" stroke="currentColor" stroke-width="2.5" stroke-linecap="square"/></svg></a>
+      </div>
+      <span class="card__sticker card__sticker--green" aria-hidden="true">Top<br>Seller<br>2025</span>
+    </article>
+
+    <!-- 03 Tape Hiss Cold Brew (with visual) -->
+    <article class="card card--xl reveal" data-d="1" data-cursor style="background: var(--bg-2);">
+      <div class="card__head">
+        <span>Cold Brew · 18h Slow</span>
+        <span class="card__num">03 / 06</span>
+      </div>
+      <div>
+        <h3 class="card__name">Tape Hiss<br>Cold Brew</h3>
+        <p class="card__byline">Eighteen hours, two beans, zero rush. Cane sugar finish, cassette-tape head. Travels well in a flask. We don't ask questions.</p>
+      </div>
+      <ul class="card__notes">
+        <li><span>Steep · 18 hours, 18°C</span><span class="pct">slow</span></li>
+        <li><span>Blend · Chiapas + Veracruz</span><span class="pct">2:1</span></li>
+        <li><span>Notes · Cane, dark cocoa</span><span class="pct">8/10</span></li>
+        <li><span>Caf · 220mg / 12oz</span><span class="pct">⚡</span></li>
+      </ul>
+      <div class="card__foot">
+        <div class="card__price">$78<sup>MX</sup></div>
+        <a href="#order" class="card__cta" data-cursor>Add to bag <svg width="11" height="11" viewBox="0 0 16 16" fill="none"><path d="M3 13L13 3M13 3H5M13 3V11" stroke="currentColor" stroke-width="2.5" stroke-linecap="square"/></svg></a>
+      </div>
+      <!-- cassette visual -->
+      <div class="card__visual" aria-hidden="true">
+        <svg viewBox="0 0 280 200" xmlns="http://www.w3.org/2000/svg">
+          <rect x="6" y="6" width="268" height="188" rx="10" fill="#0d0a08" stroke="#f4ecde" stroke-width="2.5"/>
+          <rect x="22" y="40" width="236" height="84" rx="4" fill="#f4ecde"/>
+          <text x="140" y="68" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#0d0a08" letter-spacing="2">MOCKA STUDIO · MIX 06</text>
+          <line x1="40" y1="78" x2="240" y2="78" stroke="#0d0a08" stroke-width="1"/>
+          <text x="140" y="98" text-anchor="middle" font-family="Anton, Arial Black" font-size="22" fill="#0d0a08" letter-spacing="-1">TAPE HISS</text>
+          <text x="140" y="116" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" fill="#0d0a08" letter-spacing="1.5" opacity="0.7">SIDE B · 45MIN</text>
+          <!-- reels -->
+          <circle cx="80" cy="155" r="22" fill="#c8f54a" stroke="#0d0a08" stroke-width="2"/>
+          <circle cx="80" cy="155" r="6" fill="#0d0a08"/>
+          <circle cx="200" cy="155" r="22" fill="#c8f54a" stroke="#0d0a08" stroke-width="2"/>
+          <circle cx="200" cy="155" r="6" fill="#0d0a08"/>
+          <rect x="106" y="148" width="68" height="14" rx="2" fill="#0d0a08"/>
+          <!-- tape edge holes -->
+          <circle cx="40" cy="180" r="4" fill="#0d0a08"/>
+          <circle cx="240" cy="180" r="4" fill="#0d0a08"/>
+        </svg>
+      </div>
+      <span class="card__sticker card__sticker--ink" aria-hidden="true">Slow<br>Brewed<br>18h</span>
+    </article>
+
+    <!-- 04 B-Side Latte -->
+    <article class="card card--lg card--tan reveal" data-d="2" data-cursor>
+      <div class="card__head">
+        <span>Latte · Brown Butter</span>
+        <span class="card__num">04 / 06</span>
+      </div>
+      <div>
+        <h3 class="card__name">B-Side<br>Latte</h3>
+        <p class="card__byline">Brown-butter cane, double shot, oat steamed silk. The drink we'd pour our friends.</p>
+      </div>
+      <ul class="card__notes">
+        <li><span>Milk · Minor Figures oat</span><span class="pct">silk</span></li>
+        <li><span>Sweet · Brown-butter cane</span><span class="pct">house</span></li>
+        <li><span>Temp · 62°C, hand-stretched</span><span class="pct">flat</span></li>
+        <li><span>Art · Three-stage rosetta</span><span class="pct">✿</span></li>
+      </ul>
+      <div class="card__foot">
+        <div class="card__price">$72<sup>MX</sup></div>
+        <a href="#order" class="card__cta" data-cursor>Add to bag <svg width="11" height="11" viewBox="0 0 16 16" fill="none"><path d="M3 13L13 3M13 3H5M13 3V11" stroke="currentColor" stroke-width="2.5" stroke-linecap="square"/></svg></a>
+      </div>
+    </article>
+
+    <!-- 05 Analog Mocha -->
+    <article class="card card--md reveal" data-d="1" data-cursor style="background: var(--bg-2);">
+      <div class="card__head">
+        <span>Mocha · 70% Cacao</span>
+        <span class="card__num">05 / 06</span>
+      </div>
+      <div>
+        <h3 class="card__name">Analog<br>Mocha</h3>
+        <p class="card__byline">Single-origin Oaxacan cacao, hand-ground, slow-melted. No syrup, no shortcuts.</p>
+      </div>
+      <ul class="card__notes">
+        <li><span>Cacao · 70%, Oaxaca</span><span class="pct">raw</span></li>
+        <li><span>Melt · Stovetop, 6min</span><span class="pct">slow</span></li>
+      </ul>
+      <div class="card__foot">
+        <div class="card__price">$84<sup>MX</sup></div>
+        <a href="#order" class="card__cta" data-cursor>Add <svg width="11" height="11" viewBox="0 0 16 16" fill="none"><path d="M3 13L13 3M13 3H5M13 3V11" stroke="currentColor" stroke-width="2.5" stroke-linecap="square"/></svg></a>
+      </div>
+    </article>
+
+    <!-- 06 Needle Drop Nitro -->
+    <article class="card card--md card--hot reveal" data-d="2" data-cursor>
+      <div class="card__head">
+        <span>Nitro · On Tap</span>
+        <span class="card__num">06 / 06</span>
+      </div>
+      <div>
+        <h3 class="card__name">Needle Drop<br>Nitro</h3>
+        <p class="card__byline">Pulled from the tap like a pint of stout. Foam-thick, ice-cold, zero stir.</p>
+      </div>
+      <ul class="card__notes">
+        <li><span>Pressure · N2, 14psi</span><span class="pct">cold</span></li>
+        <li><span>Pour · Cascade, 90sec</span><span class="pct">★</span></li>
+      </ul>
+      <div class="card__foot">
+        <div class="card__price">$88<sup>MX</sup></div>
+        <a href="#order" class="card__cta" data-cursor>Add <svg width="11" height="11" viewBox="0 0 16 16" fill="none"><path d="M3 13L13 3M13 3H5M13 3V11" stroke="currentColor" stroke-width="2.5" stroke-linecap="square"/></svg></a>
+      </div>
+      <span class="card__sticker card__sticker--green" aria-hidden="true">New<br>Drop<br>'25</span>
+    </article>
+
+    <!-- 07 Merch — Tee -->
+    <article class="card card--md reveal" data-d="3" data-cursor style="background: var(--bg-2);" id="shop">
+      <div class="card__head">
+        <span>Merch · Heavyweight</span>
+        <span class="card__num">M / 03</span>
+      </div>
+      <div>
+        <h3 class="card__name">Slip Mat<br>Tee</h3>
+        <p class="card__byline">320gsm carbon-dyed cotton. Hand-screened in Doctores. Runs true to size, wears like a flag.</p>
+      </div>
+      <ul class="card__notes">
+        <li><span>Fabric · 320g cotton</span><span class="pct">heavy</span></li>
+        <li><span>Sizes · S — XXL</span><span class="pct">5</span></li>
+      </ul>
+      <div class="card__foot">
+        <div class="card__price">$640<sup>MX</sup></div>
+        <a href="#order" class="card__cta" data-cursor>Shop <svg width="11" height="11" viewBox="0 0 16 16" fill="none"><path d="M3 13L13 3M13 3H5M13 3V11" stroke="currentColor" stroke-width="2.5" stroke-linecap="square"/></svg></a>
+      </div>
+    </article>
+
+    <!-- 08 Merch — Tote -->
+    <article class="card card--md card--paper reveal" data-d="4" data-cursor>
+      <div class="card__head">
+        <span>Merch · Canvas</span>
+        <span class="card__num">M / 02</span>
+      </div>
+      <div>
+        <h3 class="card__name">Tote — B</h3>
+        <p class="card__byline">14oz natural canvas, screened both sides, deep gusset for one record and one thermos. Tested.</p>
+      </div>
+      <ul class="card__notes">
+        <li><span>Canvas · 14oz natural</span><span class="pct">raw</span></li>
+        <li><span>Sides · Both screened</span><span class="pct">2</span></li>
+      </ul>
+      <div class="card__foot">
+        <div class="card__price">$380<sup>MX</sup></div>
+        <a href="#order" class="card__cta" data-cursor>Shop <svg width="11" height="11" viewBox="0 0 16 16" fill="none"><path d="M3 13L13 3M13 3H5M13 3V11" stroke="currentColor" stroke-width="2.5" stroke-linecap="square"/></svg></a>
+      </div>
+    </article>
+
+    <!-- 09 Merch — Beans -->
+    <article class="card card--md reveal" data-d="5" data-cursor style="background: var(--bg-1);">
+      <div class="card__head">
+        <span>Beans · 340g</span>
+        <span class="card__num">M / 01</span>
+      </div>
+      <div>
+        <h3 class="card__name">Whole Bean<br>Side&nbsp;A</h3>
+        <p class="card__byline">House espresso blend, roasted Thursdays, shipped same-day. Free local drop within Roma · Condesa.</p>
+      </div>
+      <ul class="card__notes">
+        <li><span>Bag · 340g, valve-sealed</span><span class="pct">fresh</span></li>
+        <li><span>Roast · This Thursday</span><span class="pct">3d</span></li>
+      </ul>
+      <div class="card__foot">
+        <div class="card__price">$320<sup>MX</sup></div>
+        <a href="#order" class="card__cta" data-cursor>Shop <svg width="11" height="11" viewBox="0 0 16 16" fill="none"><path d="M3 13L13 3M13 3H5M13 3V11" stroke="currentColor" stroke-width="2.5" stroke-linecap="square"/></svg></a>
+      </div>
+      <span class="card__sticker" aria-hidden="true">Roasted<br>Thursday</span>
+    </article>
+
+  </div>
+</section>
+
+<!-- =========== NOW PLAYING =========== -->
+<section class="np" id="np" aria-label="Now playing live at Mocka Studio">
+  <div class="np__inner">
+
+    <div class="vinyl" aria-hidden="true">
+      <div class="vinyl__disc">
+        <svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="vinylGrooves" cx="0.5" cy="0.5" r="0.5">
+              <stop offset="0" stop-color="#1a1410"/>
+              <stop offset="0.3" stop-color="#0a0807"/>
+              <stop offset="0.6" stop-color="#1a1410"/>
+              <stop offset="0.9" stop-color="#0a0807"/>
+              <stop offset="1" stop-color="#1a1410"/>
+            </radialGradient>
+          </defs>
+          <circle cx="200" cy="200" r="196" fill="url(#vinylGrooves)" stroke="#2a2218" stroke-width="2"/>
+          <!-- groove rings -->
+          <circle cx="200" cy="200" r="180" fill="none" stroke="#2a2218" stroke-width="0.4" opacity="0.6"/>
+          <circle cx="200" cy="200" r="168" fill="none" stroke="#2a2218" stroke-width="0.4" opacity="0.6"/>
+          <circle cx="200" cy="200" r="156" fill="none" stroke="#2a2218" stroke-width="0.4" opacity="0.6"/>
+          <circle cx="200" cy="200" r="144" fill="none" stroke="#2a2218" stroke-width="0.4" opacity="0.6"/>
+          <circle cx="200" cy="200" r="132" fill="none" stroke="#2a2218" stroke-width="0.4" opacity="0.6"/>
+          <circle cx="200" cy="200" r="120" fill="none" stroke="#2a2218" stroke-width="0.4" opacity="0.6"/>
+          <circle cx="200" cy="200" r="108" fill="none" stroke="#2a2218" stroke-width="0.4" opacity="0.6"/>
+          <!-- highlight sheen -->
+          <ellipse cx="170" cy="140" rx="80" ry="14" fill="#f4ecde" opacity="0.04" transform="rotate(-30 170 140)"/>
+          <!-- center label -->
+          <circle cx="200" cy="200" r="76" fill="#c8f54a"/>
+          <circle cx="200" cy="200" r="76" fill="none" stroke="#0d0a08" stroke-width="1.5"/>
+          <text x="200" y="170" text-anchor="middle" font-family="Anton, Arial Black" font-size="22" fill="#0d0a08" letter-spacing="-1">MOCKA</text>
+          <text x="200" y="195" text-anchor="middle" font-family="Anton, Arial Black" font-size="22" fill="#0d0a08" letter-spacing="-1">STUDIO</text>
+          <line x1="160" y1="208" x2="240" y2="208" stroke="#0d0a08" stroke-width="1"/>
+          <text x="200" y="225" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" fill="#0d0a08" letter-spacing="1.5">SIDE A · 33⅓</text>
+          <text x="200" y="244" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" fill="#0d0a08" letter-spacing="1.5" opacity="0.7">REC. 2025 · CDMX</text>
+          <!-- center hole -->
+          <circle cx="200" cy="200" r="4" fill="#0d0a08"/>
+        </svg>
+      </div>
+
+      <div class="vinyl__arm">
+        <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+          <!-- pivot -->
+          <circle cx="170" cy="30" r="18" fill="#1a1410" stroke="#f4ecde" stroke-width="2"/>
+          <circle cx="170" cy="30" r="8" fill="#c8f54a"/>
+          <!-- arm -->
+          <line x1="170" y1="30" x2="60" y2="160" stroke="#f4ecde" stroke-width="6" stroke-linecap="round"/>
+          <!-- counterweight -->
+          <rect x="178" y="14" width="20" height="32" rx="3" fill="#1a1410" stroke="#f4ecde" stroke-width="2"/>
+          <!-- cartridge head -->
+          <rect x="42" y="148" width="34" height="22" rx="3" fill="#1a1410" stroke="#f4ecde" stroke-width="2" transform="rotate(45 60 160)"/>
+          <!-- stylus point -->
+          <circle cx="56" cy="172" r="3" fill="#c8f54a"/>
+        </svg>
+      </div>
+    </div>
+
+    <div class="np__info">
+      <div class="np__live reveal"><span class="dot"></span> Live on the soundsystem &middot; Now</div>
+      <h2 class="np__track reveal" data-d="1">Pacific&nbsp;State<br><span style="color: var(--acid)">— 909</span></h2>
+      <p class="np__artist reveal" data-d="2"><span class="by">By</span> 808 State · Quadrastate, 1989 · House / Ambient</p>
+      <div class="np__bars" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+
+      <hr class="np__rule">
+
+      <div class="np__next-label reveal" data-d="3">Next session — countdown</div>
+      <div class="np__next-name reveal" data-d="4"><b>Friday Night Fuzz</b> · DJ XOLA — lo-fi house, 3 hours, no skip</div>
+
+      <div class="countdown reveal" data-d="5" role="timer" aria-live="polite">
+        <div class="countdown__cell"><div class="countdown__num" id="cd-d">00</div><div class="countdown__lbl">Days</div></div>
+        <div class="countdown__cell"><div class="countdown__num" id="cd-h">00</div><div class="countdown__lbl">Hrs</div></div>
+        <div class="countdown__cell"><div class="countdown__num" id="cd-m">00</div><div class="countdown__lbl">Min</div></div>
+        <div class="countdown__cell"><div class="countdown__num" id="cd-s">00</div><div class="countdown__lbl">Sec</div></div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- =========== SESSIONS =========== -->
+<section class="section" id="sessions">
+  <div class="section__head">
+    <span class="section__kicker reveal">Side B · Vinyl Sessions</span>
+    <h2 class="section__title reveal" data-d="1">
+      The&nbsp;<span class="accent">Sets.</span><br>
+      Every&nbsp;Weekend.<br>
+      <span class="outline">Bring Headphones.</span>
+    </h2>
+    <p class="section__aside reveal" data-d="2">
+      No cover, no list. Doors at 19:30, first record drops at 20:00 sharp. <b>RSVP only fills the back room</b>; the bar stays open to the street.
+    </p>
+  </div>
+
+  <div class="sessions">
+    <div class="session-row reveal" data-d="1" data-cursor>
+      <div class="session-row__date">Fri · May 22</div>
+      <div class="session-row__name">Friday Night Fuzz</div>
+      <div class="session-row__dj">DJ XOLA</div>
+      <div class="session-row__tag">Lo-Fi House</div>
+    </div>
+    <div class="session-row reveal" data-d="2" data-cursor>
+      <div class="session-row__date">Sat · May 23</div>
+      <div class="session-row__name">All-Night Long Player</div>
+      <div class="session-row__dj">Mariana Reyna</div>
+      <div class="session-row__tag">Deep Jazz</div>
+    </div>
+    <div class="session-row reveal" data-d="3" data-cursor>
+      <div class="session-row__date">Sun · May 24</div>
+      <div class="session-row__name">Slow Drag Sundays</div>
+      <div class="session-row__dj">Tato &amp; Selva</div>
+      <div class="session-row__tag">Latin Soul</div>
+    </div>
+    <div class="session-row reveal" data-d="4" data-cursor>
+      <div class="session-row__date">Fri · May 29</div>
+      <div class="session-row__name">Static + Noise</div>
+      <div class="session-row__dj">Cuerpa</div>
+      <div class="session-row__tag">Industrial</div>
+    </div>
+    <div class="session-row reveal" data-d="5" data-cursor>
+      <div class="session-row__date">Sat · May 30</div>
+      <div class="session-row__name">Side B Forever</div>
+      <div class="session-row__dj">Aleida M. (resident)</div>
+      <div class="session-row__tag">House / Disco</div>
+    </div>
+  </div>
+</section>
+
+<!-- =========== MANIFESTO + LOCATION =========== -->
+<section class="manifesto" id="about">
+  <span class="manifesto__bg" aria-hidden="true">Mocka</span>
+  <div class="manifesto__grid">
+    <div>
+      <span class="manifesto__kicker">Studio Notes / Vol&nbsp;06</span>
+      <h2 class="manifesto__text reveal">
+        We&nbsp;built a&nbsp;<em>coffee bar</em> that doubles as a&nbsp;<mark>vinyl studio</mark> because nobody else would. Same room, same crew, every day.
+      </h2>
+      <p class="manifesto__body reveal" data-d="1">
+        Mocka started in a one-room storefront on Colima in 2021 with a single La Marzocco, two crates of records, and a stubborn idea that a café shouldn't go quiet at 8pm. Four years in, we roast our own beans, host five DJ sets a week, and run a small label that presses limited runs of the music our regulars actually play. If you can hear it on the speakers, it's either fresh, vinyl, or both.
+      </p>
+    </div>
+
+    <aside class="location reveal" data-d="2">
+      <span class="location__sticker" aria-hidden="true">Drop<br>By</span>
+      <h3 class="location__title">Find&nbsp;<span class="accent">Us.</span></h3>
+      <div class="location__row">
+        <span class="location__label">Where</span>
+        <span class="location__val">Calle Colima 142<br>Roma Norte · CDMX 06700</span>
+      </div>
+      <div class="location__row">
+        <span class="location__label">Hours</span>
+        <span class="location__val">07:00 — 02:00<br>Every damn day</span>
+      </div>
+      <div class="location__row">
+        <span class="location__label">Phone</span>
+        <span class="location__val">+52 55 4731 0214</span>
+      </div>
+      <div class="location__row">
+        <span class="location__label">Roast</span>
+        <span class="location__val acid">Thursdays · 06:00</span>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<!-- =========== MARQUEE 2 (reverse) =========== -->
+<div class="marquee marquee--reverse" aria-hidden="true">
+  <div class="marquee__track">
+    <span>Caffeine&nbsp;Is&nbsp;The&nbsp;Warm-Up<span class="marquee__star"></span>The&nbsp;Set&nbsp;Starts&nbsp;At&nbsp;8<span class="marquee__star"></span>No&nbsp;Cover<span class="marquee__star"></span>No&nbsp;List<span class="marquee__star"></span>Bring&nbsp;Headphones<span class="marquee__star"></span>Stay&nbsp;Late<span class="marquee__star"></span></span>
+    <span>Caffeine&nbsp;Is&nbsp;The&nbsp;Warm-Up<span class="marquee__star"></span>The&nbsp;Set&nbsp;Starts&nbsp;At&nbsp;8<span class="marquee__star"></span>No&nbsp;Cover<span class="marquee__star"></span>No&nbsp;List<span class="marquee__star"></span>Bring&nbsp;Headphones<span class="marquee__star"></span>Stay&nbsp;Late<span class="marquee__star"></span></span>
+  </div>
+</div>
+
+<!-- =========== FOOTER =========== -->
+<footer class="footer" id="order">
+  <div class="footer__mega reveal">
+    Brew&nbsp;<span class="accent">Loud<span class="reg">®</span></span>
+  </div>
+
+  <div class="footer__grid">
+    <div class="footer__col">
+      <h4>Order</h4>
+      <ul>
+        <li><a href="#" data-cursor>Pickup · Roma Norte</a></li>
+        <li><a href="#" data-cursor>Delivery · CDMX</a></li>
+        <li><a href="#" data-cursor>Whole bean subscription</a></li>
+        <li><a href="#" data-cursor>Wholesale enquiries</a></li>
+      </ul>
+    </div>
+    <div class="footer__col">
+      <h4>Studio</h4>
+      <ul>
+        <li><a href="#sessions" data-cursor>Vinyl sessions</a></li>
+        <li><a href="#" data-cursor>Mocka Records (label)</a></li>
+        <li><a href="#" data-cursor>Roastery tours</a></li>
+        <li><a href="#" data-cursor>Private bookings</a></li>
+      </ul>
+    </div>
+    <div class="footer__col">
+      <h4>Follow</h4>
+      <ul>
+        <li><a href="#" data-cursor>@mocka.studio · IG</a></li>
+        <li><a href="#" data-cursor>@mockastudio · TT</a></li>
+        <li><a href="#" data-cursor>SoundCloud · sets archive</a></li>
+        <li><a href="#" data-cursor>Bandcamp · label</a></li>
+      </ul>
+    </div>
+    <div class="footer__col">
+      <h4>Hello</h4>
+      <ul>
+        <li><a href="mailto:hola@mocka.studio" data-cursor>hola@mocka.studio</a></li>
+        <li><a href="mailto:label@mocka.studio" data-cursor>label@mocka.studio</a></li>
+        <li><a href="mailto:work@mocka.studio" data-cursor>work@mocka.studio</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="footer__bot">
+    <span>© Mocka Studio S.A. de C.V. · 2021 — 25</span>
+    <span>Built loud in Roma Norte, CDMX · ☕ + ♪</span>
+    <span>Site / Vol&nbsp;06 · Rev&nbsp;2.4</span>
+  </div>
+</footer>
+
+<script>
+(() => {
+  'use strict';
+
+  // ---------- CUSTOM CURSOR ----------
+  const ring = document.querySelector('.cursor-ring');
+  const dot  = document.querySelector('.cursor-dot');
+  const isFine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (ring && dot && isFine && !reduced) {
+    let mx = window.innerWidth / 2, my = window.innerHeight / 2;
+    let rx = mx, ry = my;
+    let dx = mx, dy = my;
+
+    window.addEventListener('pointermove', (e) => {
+      mx = e.clientX; my = e.clientY;
+      dx = mx; dy = my;
+    }, { passive: true });
+
+    const lerp = (a, b, t) => a + (b - a) * t;
+    const tick = () => {
+      rx = lerp(rx, mx, 0.18);
+      ry = lerp(ry, my, 0.18);
+      ring.style.transform = `translate3d(${rx}px, ${ry}px, 0) translate(-50%, -50%)`;
+      dot.style.transform  = `translate3d(${dx}px, ${dy}px, 0) translate(-50%, -50%)`;
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+
+    const interactive = 'a, button, [data-cursor]';
+    document.addEventListener('pointerover', (e) => {
+      if (e.target.closest(interactive)) ring.classList.add('is-hot');
+    });
+    document.addEventListener('pointerout', (e) => {
+      if (e.target.closest(interactive)) ring.classList.remove('is-hot');
+    });
+    document.addEventListener('pointerdown', () => ring.classList.add('is-press'));
+    document.addEventListener('pointerup',   () => ring.classList.remove('is-press'));
+  }
+
+  // ---------- MAGNETIC CTA ----------
+  document.querySelectorAll('[data-magnetic]').forEach((el) => {
+    if (!isFine || reduced) return;
+    const strength = 0.25;
+    el.addEventListener('pointermove', (e) => {
+      const r = el.getBoundingClientRect();
+      const x = (e.clientX - (r.left + r.width / 2)) * strength;
+      const y = (e.clientY - (r.top  + r.height / 2)) * strength;
+      el.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+    });
+    el.addEventListener('pointerleave', () => {
+      el.style.transform = '';
+    });
+  });
+
+  // ---------- COUNTDOWN TO NEXT FRIDAY 20:00 (local CDMX assumed) ----------
+  const pad = (n) => String(n).padStart(2, '0');
+  const nextFridayAt8 = () => {
+    const now = new Date();
+    const target = new Date(now);
+    const day = now.getDay();           // 0=Sun..5=Fri..6=Sat
+    let add = (5 - day + 7) % 7;        // days until Friday
+    target.setDate(now.getDate() + add);
+    target.setHours(20, 0, 0, 0);
+    if (target <= now) target.setDate(target.getDate() + 7);
+    return target;
+  };
+  let target = nextFridayAt8();
+  const elD = document.getElementById('cd-d');
+  const elH = document.getElementById('cd-h');
+  const elM = document.getElementById('cd-m');
+  const elS = document.getElementById('cd-s');
+
+  const updateCountdown = () => {
+    const now = new Date();
+    let diff = target - now;
+    if (diff <= 0) { target = nextFridayAt8(); diff = target - now; }
+    const d = Math.floor(diff / 86400000);
+    const h = Math.floor((diff % 86400000) / 3600000);
+    const m = Math.floor((diff % 3600000) / 60000);
+    const s = Math.floor((diff % 60000) / 1000);
+    if (elD) elD.textContent = pad(d);
+    if (elH) elH.textContent = pad(h);
+    if (elM) elM.textContent = pad(m);
+    if (elS) elS.textContent = pad(s);
+  };
+  updateCountdown();
+  setInterval(updateCountdown, 1000);
+
+  // ---------- INTERSECTION REVEALS ----------
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (e.isIntersecting) {
+          e.target.classList.add('is-in');
+          io.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+    document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+  } else {
+    document.querySelectorAll('.reveal').forEach((el) => el.classList.add('is-in'));
+  }
+
+  // ---------- CARD KEYBOARD FOCUS REVEAL ----------
+  document.querySelectorAll('.card').forEach((card) => {
+    card.setAttribute('tabindex', '0');
+  });
+
+  // ---------- DYNAMIC YEAR (footer) ----------
+  // (left static at "2021 — 25" intentionally — it's brand voice, not auto-current)
+
+})();
+</script>
+</body>
+</html>

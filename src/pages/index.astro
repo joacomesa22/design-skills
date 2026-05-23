@@ -1,11 +1,134 @@
 ---
-import Welcome from '../components/Welcome.astro';
 import Layout from '../layouts/Layout.astro';
 
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
+const skills = [
+	{ label: 'Impeccable', href: 'https://impeccable.style/' },
+	{ label: 'Taste', href: 'https://www.tasteskill.dev/' },
+	{ label: 'Emil Kowalski', href: 'https://emilkowal.ski/skill' },
+];
+
+const projects = [
+	{ label: 'AuraCompute', href: '/auracompute.html' },
+	{ label: 'Nexus Studio', href: '/nexus-studio.html' },
+	{ label: 'Mocka Studio', href: '/mocka-studio.html' },
+	{ label: 'Floria', href: '/floria.html' },
+	{ label: 'Studio Atelier', href: '/studio-atelier.html' },
+];
 ---
 
 <Layout>
-	<Welcome />
+	<main>
+		<div class="stack">
+			<header>
+				<h1>Design Skills</h1>
+				<p>@joacoo.dev</p>
+			</header>
+
+			<section>
+				<h2>Skills</h2>
+				<div class="grid">
+					{skills.map(({ label, href }) => (
+						<a class="btn" href={href} target="_blank" rel="noreferrer noopener">
+							{label}
+							<span class="arrow" aria-hidden="true">↗</span>
+						</a>
+					))}
+				</div>
+			</section>
+
+			<section>
+				<h2>Ejemeplos</h2>
+				<div class="grid">
+					{projects.map(({ label, href }) => (
+						<a class="btn" href={href}>
+							{label}
+							<span class="arrow" aria-hidden="true">→</span>
+						</a>
+					))}
+				</div>
+			</section>
+		</div>
+	</main>
 </Layout>
+
+<style>
+	main {
+		height: 100vh;
+		display: grid;
+		place-items: center;
+		padding: 24px;
+		box-sizing: border-box;
+		overflow: hidden;
+		background: #0b0b0c;
+		color: #ededed;
+		font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+	}
+
+	.stack {
+		width: 100%;
+		max-width: 520px;
+		display: flex;
+		flex-direction: column;
+		gap: 28px;
+	}
+
+	header {
+		text-align: center;
+	}
+
+	h1 {
+		margin: 0 0 8px;
+		font-size: 28px;
+		font-weight: 600;
+		letter-spacing: -0.01em;
+	}
+
+	header p {
+		margin: 0;
+		color: #8a8a8a;
+		font-size: 14px;
+	}
+
+	section h2 {
+		margin: 0 0 12px;
+		font-size: 12px;
+		font-weight: 500;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: #6f6f6f;
+	}
+
+	.grid {
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+	}
+
+	.btn {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		padding: 12px 18px;
+		border-radius: 10px;
+		background: #161618;
+		border: 1px solid #232326;
+		color: #ededed;
+		text-decoration: none;
+		font-size: 15px;
+		transition: background 120ms ease, border-color 120ms ease, transform 120ms ease;
+	}
+
+	.btn:hover {
+		background: #1d1d20;
+		border-color: #2f2f33;
+	}
+
+	.btn:active {
+		transform: translateY(1px);
+	}
+
+	.arrow {
+		color: #6f6f6f;
+		font-size: 14px;
+	}
+</style>
